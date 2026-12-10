@@ -715,7 +715,7 @@
   <!-- External Config, Supabase SDK & Vocabulary Data -->
   <script src="./supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./vocab-data.js"></script>
+  <script src="./vocab-data.js?v=2"></script>
 
   <script>
     /* =====================================================================
@@ -1264,7 +1264,8 @@
     function getFilteredVocab(sortedAZ = false) {
       const base = sortedAZ ? VOCAB_AZ : VOCAB;
       if (!S.lv) return base;
-      return base.filter(w => w.level === S.lv);
+      const filtered = base.filter(w => w.level === S.lv);
+      return filtered.length ? filtered : base;
     }
 
     function calcStreak() {
