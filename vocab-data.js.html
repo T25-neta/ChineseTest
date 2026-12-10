@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ฝึกภาษาจีน HSK 1–6 · 2.0 + 3.0</title>
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HSK 1-6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #131822;
+      --bg-card: #161c28;
+      --bg-soft: #1e2636;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --tx: #f1f5f9;
+      --tx-muted: #94a3b8;
+      --accent: #f96b52;
+      --accent-soft: rgba(249, 107, 82, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --info: #38bdf8;
+      --radius: 16px;
+      --nav-h: 68px;
+      color-scheme: dark;
+    }
+    html.light {
+      --bg: #f8fafc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --tx: #0f172a;
+      --tx-muted: #64748b;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.1);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --info: #0284c7;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: "Sarabun", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 18px);
+    }
+    .hz-font { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .hz-serif { font-family: "Noto Serif SC", "Songti SC", serif; }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    /* Top Header with Top-Right Login */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--tx-muted);
+      display: block;
+      line-height: 1.2;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pill-streak {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .login-btn {
+      background: var(--bg-card);
+      color: var(--tx);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .login-btn:active { transform: scale(0.96); }
+    .login-btn.connected {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      display: inline-block;
+    }
+
+    /* Common UI */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .muted { color: var(--tx-muted); font-size: 13.5px; }
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--tx);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .btn:hover { border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn.ok {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+    .btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 9px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .lv-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--tx-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lv-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      background: linear-gradient(135deg, #f96b52 0%, #e14b38 100%);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(249, 107, 82, 0.24);
+    }
+    .hero-num {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    .hero-btn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Stats Grid */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+    .prog-bar {
+      height: 8px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .prog-bar > i {
+      display: block;
+      height: 100%;
+      background: var(--ok);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Quick Nav Cards */
+    .quick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .quick-item:hover { border-color: var(--accent); }
+    .quick-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Flashcard */
+    .fc-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 18px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fc-hanzi {
+      font-size: clamp(46px, 11vw, 68px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 10px 0;
+    }
+    .fc-py {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .fc-th {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .fc-ex {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--bg-soft);
+      border-radius: 12px;
+      font-size: 15px;
+      width: 100%;
+    }
+    .skip-badge {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .known-badge {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Tianzige Mastery Grid (ตารางจำศัพท์) */
+    .tz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+    }
+    .tz-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      background-image:
+        linear-gradient(to right, transparent 49.2%, rgba(148,163,184,0.14) 49.5%, rgba(148,163,184,0.14) 50.5%, transparent 50.8%),
+        linear-gradient(to bottom, transparent 49.2%, rgba(148,163,184,0.14) 49.5%, rgba(148,163,184,0.14) 50.5%, transparent 50.8%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      position: relative;
+      text-align: center;
+      transition: transform 0.1s;
+    }
+    .tz-cell:active { transform: scale(0.95); }
+    .tz-cell.mastered {
+      border-color: rgba(34, 197, 94, 0.65);
+      background-color: rgba(34, 197, 94, 0.13);
+    }
+    .tz-cell.learning {
+      border-color: rgba(245, 158, 11, 0.65);
+      background-color: rgba(245, 158, 11, 0.12);
+    }
+    .tz-hz {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .tz-py {
+      font-size: 10.5px;
+      color: var(--tx-muted);
+      line-height: 1.1;
+      margin-top: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Word Network Canvas */
+    .wn-box {
+      position: relative;
+      height: calc(100vh - 235px);
+      min-height: 400px;
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    #wnCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #wnCanvas:active { cursor: grabbing; }
+    .wn-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+    .wn-sheet {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(15, 20, 31, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #f8fafc;
+      z-index: 6;
+      max-width: 420px;
+    }
+
+    /* Interactive Passage & Tap-to-Translate Popup */
+    .passage-box {
+      background: var(--bg-soft);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 19px;
+      line-height: 1.95;
+      letter-spacing: 0.03em;
+    }
+    .tap-char {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background 0.12s;
+    }
+    .tap-char:hover, .tap-char.selected {
+      background: var(--accent-soft);
+      outline: 1px solid var(--accent);
+    }
+    .dict-popover {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + 16px);
+      transform: translateX(-50%);
+      width: min(460px, calc(100vw - 24px));
+      background: var(--bg-elev);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      z-index: 90;
+    }
+
+    /* Quiz Options (Lock after answer) */
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin: 7px 0;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--tx);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-opt.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--tx);
+      font-weight: 700;
+    }
+    .quiz-opt.wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--tx);
+    }
+
+    /* More Tools Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .tools-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .tool-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .tool-tile:hover { border-color: var(--accent); }
+    .tool-tile:active { transform: scale(0.97); }
+    .tool-ico { font-size: 24px; margin-bottom: 6px; display: block; }
+    .tool-name { font-weight: 700; font-size: 14.5px; display: block; }
+    .tool-desc { font-size: 12px; color: var(--tx-muted); display: block; margin-top: 2px; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--tx-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-item .nav-ico { font-size: 20px; line-height: 1; }
+    .nav-item.active { color: var(--accent); font-weight: 700; }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: min(440px, 100%);
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    input[type="text"], textarea, select {
+      font: inherit;
+      background: var(--bg-soft);
+      color: var(--tx);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    textarea { width: 100%; resize: vertical; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar with Top-Right Login -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="navTo('home')" style="cursor:pointer">
+        <div class="brand-badge hz-font">汉</div>
+        <div style="min-width:0">
+          <div class="brand-title">ฝึกภาษาจีน HSK 1–6</div>
+          <span class="brand-sub" id="vocabSourceBadge">กำลังโหลดคลังศัพท์…</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="pill-streak" title="วันเรียนต่อเนื่อง">🔥 <span id="streakNum">1</span> วัน</div>
+        <button id="topLoginBtn" class="login-btn" onclick="handleTopLoginClick()">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" id="appMain"></main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-tab="home" onclick="navTo('home')">
+        <span class="nav-ico">🏠</span><span>หน้าแรก</span>
+      </button>
+      <button class="nav-item" data-tab="flashcard" onclick="navTo('flashcard')">
+        <span class="nav-ico">🗂️</span><span>แฟลชการ์ด</span>
+      </button>
+      <button class="nav-item" data-tab="grid" onclick="navTo('grid')">
+        <span class="nav-ico">田</span><span>ตารางศัพท์</span>
+      </button>
+      <button class="nav-item" data-tab="network" onclick="navTo('network')">
+        <span class="nav-ico">🕸️</span><span>เชื่อมศัพท์</span>
+      </button>
+      <button class="nav-item" data-tab="more" onclick="navTo('more')">
+        <span class="nav-ico">✨</span><span>อื่นๆ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div id="toastEl" class="toast"></div>
+
+  <!-- Tap-to-Translate Popover -->
+  <div id="dictPopover" class="dict-popover" style="display:none"></div>
+
+  <!-- Login / Cloud Sync Modal -->
+  <div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this)closeCloudModal()">
+    <div class="modal-box">
+      <div class="between" style="margin-bottom:10px">
+        <strong style="font-size:18px">☁️ บัญชี & Cloud Sync</strong>
+        <button class="btn sm" onclick="closeCloudModal()">✕</button>
+      </div>
+      <p id="cloudModalStatus" class="muted" style="margin:6px 0 14px">กำลังตรวจสอบสถานะ…</p>
+      <div class="row" style="justify-content:flex-end">
+        <button id="modalLoginBtn" class="btn primary" onclick="loginGoogle()">🔐 Login with Google</button>
+        <button id="modalSyncBtn" class="btn ok" style="display:none" onclick="syncNowManual()">☁️ Sync ตอนนี้</button>
+        <button id="modalLogoutBtn" class="btn" style="display:none" onclick="logoutGoogle()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Config, Supabase SDK & Vocabulary Data -->
+  <script src="./supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./vocab-data.js"></script>
+
+  <script>
+    /* =====================================================================
+       1. FALLBACK STARTER VOCABULARY (used only if vocab-data.js not found)
+       ===================================================================== */
+    const FALLBACK_D = [
+      [1,"爱","ài","รัก, ชอบ",1,1,"我爱我的家人","to love","爫"],
+      [1,"爸爸","bàba","พ่อ",0,1,"我爸爸是老师","father; dad","父"],
+      [1,"菜","cài","ผัก, อาหาร",0,1,"我喜欢吃中国菜","vegetable; dish","艹"],
+      [1,"茶","chá","ชา",0,1,"我每天喝茶","tea","艹"],
+      [1,"吃","chī","กิน",1,1,"你想吃什么","to eat","口"],
+      [1,"打电话","dǎdiànhuà","โทรศัพท์",1,1,"我给妈妈打电话","to make a phone call","扌"],
+      [1,"电脑","diànnǎo","คอมพิวเตอร์",0,1,"你家有电脑吗","computer","曰"],
+      [1,"电视","diànshì","โทรทัศน์",0,1,"他在看电视","television","曰"],
+      [1,"电影","diànyǐng","ภาพยนตร์, หนัง",0,1,"我们去看电影","movie; film","曰"],
+      [1,"高兴","gāoxìng","ดีใจ",2,1,"今天我太高兴了","happy; glad","高"],
+      [1,"汉语","hànyǔ","ภาษาจีน",0,1,"我在学汉语","Chinese language","氵"],
+      [1,"朋友","péngyou","เพื่อน",0,1,"他是我的好朋友","friend","月"],
+      [2,"帮助","bāngzhù","ช่วยเหลือ",1,2,"谢谢你帮助我","to help","巾"],
+      [2,"公司","gōngsī","บริษัท",0,2,"我在公司工作","company","八"],
+      [2,"时间","shíjiān","เวลา",0,1,"我没有时间","time","日"],
+      [2,"手机","shǒujī","โทรศัพท์มือถือ",0,1,"我的手机在这儿","mobile phone","手"],
+      [2,"准备","zhǔnbèi","เตรียมตัว",1,1,"我在准备考试","to prepare","冫"],
+      [3,"安静","ānjìng","เงียบสงบ",2,2,"请大家安静","quiet; peaceful","宀"],
+      [3,"变化","biànhuà","เปลี่ยนแปลง",1,3,"城市变化很大","change","又"],
+      [3,"努力","nǔlì","พยายาม, ขยัน",2,2,"他学习很努力","hard-working","力"],
+      [3,"习惯","xíguàn","เคยชิน, นิสัย",0,2,"我已经习惯了","habit; accustomed","冫"],
+      [4,"安排","ānpái","จัดการ, วางแผน",1,3,"我来安排明天的时间","to arrange","宀"],
+      [4,"坚持","jiānchí","ยืนหยัด, มุ่งมั่น",1,3,"学习要坚持下去","to persist","土"],
+      [4,"经验","jīngyàn","ประสบการณ์",0,3,"他很有工作经验","experience","纟"],
+      [5,"把握","bǎwò","ความมั่นใจ, คว้าไว้",1,3,"我有很大的把握","to grasp; confidence","扌"],
+      [5,"效率","xiàolǜ","ประสิทธิภาพ",0,4,"提高工作效率","efficiency","攵"],
+      [6,"爱不释手","àibùshìshǒu","รักจนวางไม่ลง",1,7,"这本书让人爱不释手","reluctant to put down","爫"],
+      [6,"突破","tūpò","ฝ่าฟัน, ก้าวข้ามขีดจำกัด",1,5,"实现技术突破","breakthrough","穴"]
+    ];
+
+    /* =====================================================================
+       2. LOAD & NORMALIZE VOCABULARY FROM vocab-data.js
+       ===================================================================== */
+    function loadVocabulary() {
+      let rawList = [];
+      let loadedExternal = false;
+      try {
+        if (typeof D !== 'undefined' && Array.isArray(D) && D.length > 0) {
+          rawList = D;
+          loadedExternal = true;
+        } else if (Array.isArray(window.D) && window.D.length > 0) {
+          rawList = window.D;
+          loadedExternal = true;
+        }
+      } catch (e) {}
+
+      // Also support optional D30 / HSK30 array if defined in vocab-data.js
+      try {
+        const extra30 = (typeof D30 !== 'undefined' && Array.isArray(D30)) ? D30 :
+                        (Array.isArray(window.D30) ? window.D30 : []);
+        if (extra30.length > 0) {
+          rawList = rawList.concat(extra30.map(r => {
+            const copy = r.slice();
+            copy[9] = true;
+            return copy;
+          }));
+        }
+      } catch (e) {}
+
+      if (!rawList.length) {
+        rawList = FALLBACK_D;
+      }
+
+      const seen = new Set();
+      const words = [];
+      for (let i = 0; i < rawList.length; i++) {
+        const r = rawList[i];
+        if (!Array.isArray(r) || !r[1]) continue;
+        const lv = Math.min(6, Math.max(1, Number(r[0]) || 1));
+        const hz = String(r[1]).trim();
+        const key = `${lv}_${hz}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        words.push({
+          idx: words.length,
+          level: lv,
+          hz,
+          py: String(r[2] || '').trim(),
+          th: String(r[3] || '').trim(),
+          pos: Number(r[4]) || 0,
+          freq: Number(r[5]) || 1,
+          ex: String(r[6] || '').trim(),
+          en: String(r[7] || '').trim(),
+          rad: String(r[8] || '').trim(),
+          is30: Boolean(r[9])
+        });
+      }
+      return { words, loadedExternal };
+    }
+
+    const { words: VOCAB, loadedExternal: HAS_VOCAB_FILE } = loadVocabulary();
+    const CHAR_DICT = new Map();
+    const WORD_DICT = new Map();
+    VOCAB.forEach(w => {
+      if (!WORD_DICT.has(w.hz)) WORD_DICT.set(w.hz, w);
+      for (const ch of w.hz) {
+        if (/[\u4e00-\u9fff]/.test(ch) && !CHAR_DICT.has(ch)) {
+          CHAR_DICT.set(ch, w);
+        }
+      }
+    });
+
+    /* =====================================================================
+       3. STRICT A-Z PINYIN NORMALIZATION & CHARACTER COLOR CODING
+       ===================================================================== */
+    function normalizePinyin(py) {
+      return String(py || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ü/g, 'v')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    const VOCAB_AZ = [...VOCAB].sort((a, b) => {
+      const pa = normalizePinyin(a.py);
+      const pb = normalizePinyin(b.py);
+      if (pa !== pb) return pa.localeCompare(pb, 'en');
+      return a.hz.localeCompare(b.hz, 'zh-Hans-CN');
+    });
+
+    const CHAR_PALETTE = [
+      '#f97316', '#38bdf8', '#a855f7', '#22c55e', '#f43f5e',
+      '#eab308', '#14b8a6', '#ec4899', '#6366f1', '#84cc16',
+      '#06b6d4', '#fb7185'
+    ];
+    function colorForChar(ch) {
+      let code = 0;
+      for (let i = 0; i < ch.length; i++) code = (code * 31 + ch.charCodeAt(i)) >>> 0;
+      return CHAR_PALETTE[code % CHAR_PALETTE.length];
+    }
+    function renderColoredHanzi(text, enabled = true) {
+      if (!enabled) return escapeHtml(text);
+      return Array.from(String(text || '')).map(ch => {
+        if (/[\u4e00-\u9fff]/.test(ch)) {
+          return `<span style="color:${colorForChar(ch)}">${ch}</span>`;
+        }
+        return escapeHtml(ch);
+      }).join('');
+    }
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =====================================================================
+       4. PERSISTENT STATE & SUPABASE CLOUD SYNC (hsk_user_state)
+       ===================================================================== */
+    const STORAGE_KEY = 'hsk_study_state_v10';
+    const TODAY_STR = new Date().toISOString().slice(0, 10);
+
+    function defaultState() {
+      return {
+        level: 0, // 0 = All, 1..6 = HSK 1..6
+        goal: 30,
+        colorChars: true,
+        theme: 'dark',
+        known: {},       // { [hz]: timestamp }
+        stat: {},        // { [hz]: reviewCount }
+        th30: {},        // { [hz]: customThaiMeaning }
+        studyDays: [TODAY_STR],
+        todayLog: { date: TODAY_STR, count: 0 },
+        tests: [],
+        customWords: []
+      };
+    }
+
+    function loadLocalState() {
+      const candidateKeys = [STORAGE_KEY, 'hsk_study_v9', 'hsk_state', 'hsk_data'];
+      for (const k of candidateKeys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              return { ...defaultState(), ...parsed };
+            }
+          }
+        } catch (e) {}
+      }
+      return defaultState();
+    }
+
+    let S = loadLocalState();
+    if (!S.todayLog || S.todayLog.date !== TODAY_STR) {
+      S.todayLog = { date: TODAY_STR, count: 0 };
+    }
+    if (!Array.isArray(S.studyDays)) S.studyDays = [TODAY_STR];
+    if (!S.studyDays.includes(TODAY_STR)) S.studyDays.push(TODAY_STR);
+
+    // Apply theme
+    if (S.theme === 'light') document.documentElement.classList.add('light');
+
+    // Merge customWords if any
+    if (Array.isArray(S.customWords) && S.customWords.length) {
+      S.customWords.forEach(cw => {
+        if (cw && cw.hz && !WORD_DICT.has(cw.hz)) {
+          const obj = {
+            idx: VOCAB.length,
+            level: Number(cw.level) || 1,
+            hz: cw.hz,
+            py: cw.py || '',
+            th: cw.th || '',
+            ex: cw.ex || '',
+            en: cw.en || '',
+            rad: cw.rad || ''
+          };
+          VOCAB.push(obj);
+          VOCAB_AZ.push(obj);
+          WORD_DICT.set(obj.hz, obj);
+        }
+      });
+    }
+
+    let syncTimer = null;
+    function saveState(triggerCloud = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+      } catch (e) {}
+      if (triggerCloud && AUTH_USER && SB) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => syncToCloud(), 1400);
+      }
+    }
+
+    function getMeaning(w) {
+      return (S.th30 && S.th30[w.hz]) ? S.th30[w.hz] : (w.th || w.en || '-');
+    }
+
+    function isKnown(hz) {
+      return Boolean(S.known && S.known[hz]);
+    }
+
+    /* Supabase Cloud Sync */
+    const SUPABASE_URL = window.HSK_SUPABASE_URL || 'https://guaaqgtwplbtcknsjblc.supabase.co';
+    const SUPABASE_ANON_KEY = window.HSK_SUPABASE_ANON_KEY || 'sb_publishable_5WNGSztzgBfP7_UVlJ9DBA_PHuXigkf';
+    let SB = null, AUTH_USER = null, SYNC_BUSY = false, LAST_SYNC_TEXT = '';
+
+    function cloudReady() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+    }
+
+    function mergeMapsMax(a, b) {
+      const o = { ...(a || {}) };
+      for (const [k, v] of Object.entries(b || {})) {
+        if (typeof v === 'number' && typeof o[k] === 'number') o[k] = Math.max(o[k], v);
+        else o[k] = v;
+      }
+      return o;
+    }
+
+    function mergeState(local, cloud) {
+      const o = { ...cloud, ...local };
+      o.known = { ...(cloud?.known || {}), ...(local?.known || {}) };
+      o.stat = mergeMapsMax(cloud?.stat, local?.stat);
+      o.th30 = { ...(cloud?.th30 || {}), ...(local?.th30 || {}) };
+      o.studyDays = [...new Set([...(cloud?.studyDays || []), ...(local?.studyDays || [])])].sort().slice(-400);
+      o.tests = [...(cloud?.tests || []), ...(local?.tests || [])]
+        .filter((x, i, a) => a.findIndex(y => JSON.stringify(y) === JSON.stringify(x)) === i)
+        .slice(-100);
+      return o;
+    }
+
+    function updateCloudUI() {
+      const topBtn = document.getElementById('topLoginBtn');
+      const modalStatus = document.getElementById('cloudModalStatus');
+      const mLogin = document.getElementById('modalLoginBtn');
+      const mSync = document.getElementById('modalSyncBtn');
+      const mLogout = document.getElementById('modalLogoutBtn');
+
+      if (AUTH_USER) {
+        const display = AUTH_USER.user_metadata?.full_name || AUTH_USER.email || 'Google';
+        const shortName = display.length > 14 ? display.slice(0, 13) + '…' : display;
+        if (topBtn) {
+          topBtn.classList.add('connected');
+          topBtn.innerHTML = `<span class="dot-online"></span> ${escapeHtml(shortName)}`;
+        }
+        if (modalStatus) {
+          modalStatus.innerHTML = `🟢 เชื่อมต่อบัญชี <b>${escapeHtml(display)}</b> แล้ว<br><span style="font-size:12.5px">${LAST_SYNC_TEXT || 'พร้อมซิงค์ข้อมูลข้ามอุปกรณ์'}</span>`;
+        }
+        if (mLogin) mLogin.style.display = 'none';
+        if (mSync) mSync.style.display = 'inline-flex';
+        if (mLogout) mLogout.style.display = 'inline-flex';
+      } else {
+        if (topBtn) {
+          topBtn.classList.remove('connected');
+          topBtn.textContent = 'Login';
+        }
+        if (modalStatus) {
+          modalStatus.innerHTML = cloudReady()
+            ? '🟡 ยังไม่ได้เข้าสู่ระบบ — กด Login with Google เพื่อซิงค์คำศัพท์ที่จำได้จาก Cloud เดิม'
+            : '⚠️ ไม่พบ Supabase SDK (กำลังทำงานแบบ Offline)';
+        }
+        if (mLogin) mLogin.style.display = 'inline-flex';
+        if (mSync) mSync.style.display = 'none';
+        if (mLogout) mLogout.style.display = 'none';
+      }
+    }
+
+    function initCloud() {
+      updateCloudUI();
+      if (!cloudReady()) return;
+      SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      SB.auth.getSession().then(({ data }) => {
+        AUTH_USER = data.session?.user || null;
+        updateCloudUI();
+        if (AUTH_USER) syncFromCloud();
+      });
+      SB.auth.onAuthStateChange((_event, session) => {
+        AUTH_USER = session?.user || null;
+        updateCloudUI();
+        if (AUTH_USER) syncFromCloud();
+      });
+    }
+
+    async function loginGoogle() {
+      if (!cloudReady()) {
+        showToast('ไม่สามารถเชื่อมต่อ Supabase SDK ได้ในขณะนี้');
+        return;
+      }
+      const { error } = await SB.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: location.origin + location.pathname }
+      });
+      if (error) showToast('Google Login ไม่สำเร็จ: ' + error.message);
+    }
+
+    async function logoutGoogle() {
+      if (SB) await SB.auth.signOut();
+      AUTH_USER = null;
+      updateCloudUI();
+      closeCloudModal();
+      showToast('ออกจากระบบแล้ว');
+    }
+
+    async function syncToCloud() {
+      if (!AUTH_USER || !SB || SYNC_BUSY) return;
+      SYNC_BUSY = true;
+      try {
+        const payload = {
+          user_id: AUTH_USER.id,
+          state: S,
+          updated_at: new Date().toISOString()
+        };
+        const { error } = await SB.from('hsk_user_state').upsert(payload, { onConflict: 'user_id' });
+        if (error) throw error;
+        LAST_SYNC_TEXT = 'ซิงค์ล่าสุดเมื่อ ' + new Date().toLocaleTimeString('th-TH');
+        updateCloudUI();
+      } catch (e) {
+        LAST_SYNC_TEXT = 'ซิงค์ไม่สำเร็จ: ' + e.message;
+        updateCloudUI();
+      } finally {
+        SYNC_BUSY = false;
+      }
+    }
+
+    async function syncFromCloud() {
+      if (!AUTH_USER || !SB || SYNC_BUSY) return;
+      SYNC_BUSY = true;
+      try {
+        const { data, error } = await SB
+          .from('hsk_user_state')
+          .select('state, updated_at')
+          .eq('user_id', AUTH_USER.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (data?.state) {
+          S = mergeState(S, data.state);
+          saveState(false);
+          await SB.from('hsk_user_state').update({
+            state: S,
+            updated_at: new Date().toISOString()
+          }).eq('user_id', AUTH_USER.id);
+        } else {
+          SYNC_BUSY = false;
+          await syncToCloud();
+          SYNC_BUSY = true;
+        }
+        LAST_SYNC_TEXT = 'ดึงข้อมูลจาก Cloud สำเร็จ · ' + new Date().toLocaleTimeString('th-TH');
+        updateCloudUI();
+        render();
+        showToast('☁️ ซิงค์ข้อมูลศัพท์จาก Cloud เรียบร้อย');
+      } catch (e) {
+        LAST_SYNC_TEXT = 'อ่าน Cloud ไม่สำเร็จ: ' + e.message;
+        updateCloudUI();
+      } finally {
+        SYNC_BUSY = false;
+      }
+    }
+
+    async function syncNowManual() {
+      await syncFromCloud();
+    }
+
+    function handleTopLoginClick() {
+      if (AUTH_USER) {
+        document.getElementById('cloudModal').classList.add('open');
+        updateCloudUI();
+      } else {
+        loginGoogle();
+      }
+    }
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.remove('open');
+    }
+
+    /* =====================================================================
+       5. SPEECH (TTS), TOAST & POPUP DICTIONARY
+       ===================================================================== */
+    function speakZh(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) {
+        showToast('เบราว์เซอร์ไม่รองรับเสียงอ่าน');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text || ''));
+      u.lang = 'zh-CN';
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function openCharPopup(ch, wordContext = '') {
+      const pop = document.getElementById('dictPopover');
+      const wObj = (wordContext && WORD_DICT.get(wordContext)) || WORD_DICT.get(ch) || CHAR_DICT.get(ch);
+      const py = wObj ? wObj.py : '-';
+      const th = wObj ? getMeaning(wObj) : 'ไม่พบคำแปลในคลัง';
+      const en = wObj && wObj.en ? wObj.en : '';
+      const lv = wObj ? `HSK ${wObj.level}` : '';
+      pop.innerHTML = `
+        <div class="between">
+          <div>
+            <span class="hz-font" style="font-size:28px;font-weight:800">${renderColoredHanzi(wordContext || ch, S.colorChars)}</span>
+            <span style="color:var(--accent);font-weight:700;margin-left:8px">${escapeHtml(py)}</span>
+            ${lv ? `<span class="lv-chip active" style="padding:2px 8px;font-size:11px;margin-left:6px">${lv}</span>` : ''}
+          </div>
+          <div class="row">
+            <button class="btn sm" onclick="speakZh('${escapeHtml(wordContext || ch)}')">🔊 ฟัง</button>
+            <button class="btn sm" onclick="closeCharPopup()">✕</button>
+          </div>
+        </div>
+        <div style="font-weight:700;margin-top:6px">${escapeHtml(th)}</div>
+        ${en ? `<div class="muted" style="font-size:12.5px">${escapeHtml(en)}</div>` : ''}
+      `;
+      pop.style.display = 'block';
+    }
+    function closeCharPopup() {
+      document.getElementById('dictPopover').style.display = 'none';
+    }
+
+    function makeInteractivePassage(text) {
+      // Match longest known words first so tapping highlights the full word!
+      const chars = Array.from(String(text || ''));
+      let out = '';
+      let i = 0;
+      while (i < chars.length) {
+        if (!/[\u4e00-\u9fff]/.test(chars[i])) {
+          out += chars[i] === '\n' ? '<br>' : escapeHtml(chars[i]);
+          i++;
+          continue;
+        }
+        let matched = '';
+        for (let len = 4; len >= 2; len--) {
+          const slice = chars.slice(i, i + len).join('');
+          if (WORD_DICT.has(slice)) {
+            matched = slice;
+            break;
+          }
+        }
+        if (matched) {
+          out += `<span class="tap-char hz-font" onclick="openCharPopup('${matched[0]}','${matched}')">${escapeHtml(matched)}</span>`;
+          i += matched.length;
+        } else {
+          const c = chars[i];
+          out += `<span class="tap-char hz-font" onclick="openCharPopup('${c}','')">${escapeHtml(c)}</span>`;
+          i++;
+        }
+      }
+      return out;
+    }
+
+    /* =====================================================================
+       6. NAVIGATION & GLOBAL FILTER HELPERS
+       ===================================================================== */
+    let currentTab = 'home';
+    let currentMoreTool = 'menu';
+
+    function navTo(tab, subTool = 'menu') {
+      closeCharPopup();
+      currentTab = tab;
+      if (tab === 'more') currentMoreTool = subTool;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function setLevel(lv) {
+      S.level = lv;
+      saveState(false);
+      fcQueue = [];
+      fcIndex = 0;
+      fcFlipped = false;
+      render();
+    }
+
+    function getFilteredVocab(sortedAZ = false) {
+      const base = sortedAZ ? VOCAB_AZ : VOCAB;
+      if (!S.level) return base;
+      return base.filter(w => w.level === S.level);
+    }
+
+    function calcStreak() {
+      const days = [...new Set(S.studyDays || [])].sort().reverse();
+      if (!days.length) return 1;
+      let streak = 0;
+      let cursor = new Date(TODAY_STR + 'T00:00:00');
+      for (const d of days) {
+        const dt = new Date(d + 'T00:00:00');
+        const diff = Math.round((cursor - dt) / 86400000);
+        if (diff === 0 || diff === 1) {
+          streak++;
+          cursor = dt;
+        } else {
+          break;
+        }
+      }
+      return Math.max(1, streak);
+    }
+
+    function levelSelectorHtml() {
+      const levels = [0, 1, 2, 3, 4, 5, 6];
+      return `
+        <div class="chip-scroll" style="margin-bottom:12px">
+          ${levels.map(lv => `
+            <button class="lv-chip ${S.level === lv ? 'active' : ''}" onclick="setLevel(${lv})">
+              ${lv === 0 ? `ทั้งหมด (${VOCAB.length})` : `HSK ${lv}`}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       7. TAB 1: HOME DASHBOARD
+       ===================================================================== */
+    function renderHome() {
+      const pool = getFilteredVocab(false);
+      const totalAll = VOCAB.length;
+      const knownAll = VOCAB.filter(w => isKnown(w.hz)).length;
+      const pctAll = totalAll ? Math.round((knownAll / totalAll) * 100) : 0;
+
+      const duePool = pool.filter(w => !isKnown(w.hz));
+      const todayPlayed = S.todayLog?.count || 0;
+      const goalPct = Math.min(100, Math.round((todayPlayed / (S.goal || 30)) * 100));
+
+      return `
+        <div class="between" style="margin-bottom:10px">
+          <div>
+            <div style="font-size:22px;font-weight:800">สวัสดี 👋</div>
+            <div class="muted">มาเก็บศัพท์ HSK กันต่อเลย</div>
+          </div>
+          <button class="btn sm" onclick="toggleColorChars()">
+            🎨 แยกสีตัวอักษร: <b>${S.colorChars ? 'เปิด' : 'ปิด'}</b>
+          </button>
+        </div>
+
+        ${levelSelectorHtml()}
+
+        <!-- Hero Card -->
+        <div class="hero-card">
+          <div class="between">
+            <div>
+              <div class="hero-num">${duePool.length}</div>
+              <div style="font-size:14.5px;opacity:0.95;margin-top:4px">
+                การ์ดรอทวน${S.level ? ` (HSK ${S.level})` : 'ทั้งหมด'}
+              </div>
+            </div>
+            <button class="hero-btn" onclick="navTo('flashcard')">📖 เริ่มทวนเลย</button>
+          </div>
+        </div>
+
+        <!-- Today Flashcard Count + Total Memorized Stats -->
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="muted">🎯 วันนี้เล่น Flashcard</div>
+            <div class="stat-val" style="color:var(--accent)">${todayPlayed} <span style="font-size:14px;font-weight:600;color:var(--tx-muted)">/ ${S.goal} คำ</span></div>
+            <div class="prog-bar"><i style="width:${goalPct}%;background:var(--accent)"></i></div>
+          </div>
+          <div class="stat-box">
+            <div class="muted">✅ จำได้แล้วทั้งหมด</div>
+            <div class="stat-val" style="color:var(--ok)">${knownAll} <span style="font-size:14px;font-weight:600;color:var(--tx-muted)">(${pctAll}%)</span></div>
+            <div class="prog-bar"><i style="width:${pctAll}%"></i></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-item" onclick="navTo('grid')">
+          <div class="row" style="flex-wrap:nowrap">
+            <div class="quick-icon">田</div>
+            <div>
+              <div style="font-weight:700">ตารางจำศัพท์ & กราฟความคืบหน้า</div>
+              <div class="muted">ดูว่าจำคำไหนได้แล้ว คิดเป็นกี่ % แยกรายระดับ</div>
+            </div>
+          </div>
+          <span class="muted">›</span>
+        </div>
+
+        <div class="quick-item" onclick="navTo('network')">
+          <div class="row" style="flex-wrap:nowrap">
+            <div class="quick-icon">🕸️</div>
+            <div>
+              <div style="font-weight:700">Word Network (แผนผังเชื่อมศัพท์)</div>
+              <div class="muted">ลากเด้งดึ๋งดูคำที่ใช้อักษรจีนร่วมกัน รองรับมือถือ</div>
+            </div>
+          </div>
+          <span class="muted">›</span>
+        </div>
+
+        <div class="quick-item" onclick="navTo('more')">
+          <div class="row" style="flex-wrap:nowrap">
+            <div class="quick-icon">✨</div>
+            <div>
+              <div style="font-weight:700">โหมดฝึกอื่นๆ ทั้งหมด (เรียง A–Z)</div>
+              <div class="muted">คลังศัพท์ · อ่าน HSK · ฟัง · เขียน · Mock Test · คัดจีน</div>
+            </div>
+          </div>
+          <span class="muted">›</span>
+        </div>
+      `;
+    }
+
+    function toggleColorChars() {
+      S.colorChars = !S.colorChars;
+      saveState(false);
+      render();
+    }
+
+    /* =====================================================================
+       8. TAB 2: FLASHCARD (with <-, -> and Skip Reminder)
+       ===================================================================== */
+    let fcQueue = [];
+    let fcIndex = 0;
+    let fcFlipped = false;
+    let fcGradedThisCard = false;
+    let fcSkippedSet = new Set();
+
+    function ensureFcQueue() {
+      if (fcQueue.length > 0) return;
+      const pool = getFilteredVocab(false);
+      // Prioritize unmemorized words first, then memorized
+      const unlearned = pool.filter(w => !isKnown(w.hz));
+      const learned = pool.filter(w => isKnown(w.hz));
+      fcQueue = [...unlearned, ...learned];
+      fcIndex = 0;
+      fcFlipped = false;
+      fcGradedThisCard = false;
+    }
+
+    function renderFlashcard() {
+      ensureFcQueue();
+      if (!fcQueue.length) {
+        return `<div class="card">ไม่พบคำศัพท์ในระดับที่เลือก</div>`;
+      }
+      if (fcIndex >= fcQueue.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = fcQueue.length - 1;
+
+      const w = fcQueue[fcIndex];
+      const known = isKnown(w.hz);
+      const wasSkipped = fcSkippedSet.has(w.hz);
+
+      return `
+        ${levelSelectorHtml()}
+
+        <div class="between" style="margin-bottom:10px">
+          <span class="muted">ใบที่ <b>${fcIndex + 1}</b> / ${fcQueue.length} · วันนี้เล่น <b>${S.todayLog.count}</b> คำ</span>
+          <div class="row">
+            ${fcSkippedSet.size ? `<span class="skip-badge">ข้ามแล้ว ${fcSkippedSet.size} คำ</span>` : ''}
+            <button class="btn sm" onclick="shuffleFc()">🔀 สลับการ์ด</button>
+          </div>
+        </div>
+
+        <div class="fc-stage" onclick="flipFc()">
+          <div style="position:absolute;top:14px;left:14px;display:flex;gap:6px">
+            <span class="lv-chip active" style="padding:2px 9px;font-size:11.5px">HSK ${w.level}</span>
+            ${known ? `<span class="known-badge">✓ จำได้แล้ว</span>` : ''}
+            ${wasSkipped ? `<span class="skip-badge">เคยกดข้าม</span>` : ''}
+          </div>
+          <button class="btn sm" style="position:absolute;top:12px;right:12px" onclick="event.stopPropagation();speakZh('${escapeHtml(w.hz)}')">🔊 ฟัง</button>
+
+          <div class="fc-hanzi hz-font">${renderColoredHanzi(w.hz, S.colorChars)}</div>
+
+          ${fcFlipped ? `
+            <div class="fc-py">${escapeHtml(w.py)}</div>
+            <div class="fc-th">${escapeHtml(getMeaning(w))}</div>
+            ${w.en ? `<div class="muted" style="font-size:13px;margin-top:2px">${escapeHtml(w.en)}</div>` : ''}
+            ${w.ex ? `
+              <div class="fc-ex" onclick="event.stopPropagation();speakZh('${escapeHtml(w.ex)}')">
+                <div class="hz-font" style="font-size:17px">${renderColoredHanzi(w.ex, S.colorChars)}</div>
+                <div class="muted" style="font-size:12px;margin-top:2px">🔊 แตะประโยคเพื่อฟังเสียง</div>
+              </div>
+            ` : ''}
+          ` : `
+            <div class="muted" style="margin-top:12px">👆 แตะที่การ์ดเพื่อดูพินอินและคำแปล</div>
+          `}
+        </div>
+
+        <!-- <- Previous | Flip | Next -> -->
+        <div class="between" style="margin-top:12px">
+          <button class="btn" style="min-width:74px;font-size:18px" onclick="prevFc()" title="ข้อก่อนหน้า"><-</button>
+          <button class="btn" style="flex:1" onclick="flipFc()">${fcFlipped ? 'ซ่อนคำแปล' : 'เปิดดูคำแปล'}</button>
+          <button class="btn" style="min-width:74px;font-size:18px" onclick="nextFc()" title="ข้ามไปข้อถัดไป">-></button>
+        </div>
+
+        <!-- Grading Buttons -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <button class="btn" style="border-color:var(--warn);color:var(--warn);padding:12px" onclick="gradeFc(false)">
+            🔄 ยังจำไม่ได้ (ทวนซ้ำ)
+          </button>
+          <button class="btn ok" style="padding:12px" onclick="gradeFc(true)">
+            ✅ จำได้แล้ว
+          </button>
+        </div>
+      `;
+    }
+
+    function flipFc() {
+      fcFlipped = !fcFlipped;
+      if (fcFlipped) speakZh(fcQueue[fcIndex].hz);
+      render();
+    }
+
+    function prevFc() {
+      fcIndex = (fcIndex - 1 + fcQueue.length) % fcQueue.length;
+      fcFlipped = false;
+      fcGradedThisCard = false;
+      render();
+    }
+
+    function nextFc() {
+      const curr = fcQueue[fcIndex];
+      if (curr && !fcGradedThisCard) {
+        fcSkippedSet.add(curr.hz);
+        showToast(`⚠️ กดข้ามคำว่า "${curr.hz}" (ยังไม่บันทึกความจำ)`);
+      }
+      fcIndex = (fcIndex + 1) % fcQueue.length;
+      fcFlipped = false;
+      fcGradedThisCard = false;
+      render();
+    }
+
+    function gradeFc(remembered) {
+      const w = fcQueue[fcIndex];
+      if (!w) return;
+      fcGradedThisCard = true;
+      fcSkippedSet.delete(w.hz);
+
+      S.stat[w.hz] = (S.stat[w.hz] || 0) + 1;
+      if (remembered) {
+        S.known[w.hz] = Date.now();
+        showToast(`✅ บันทึกว่าจำ "${w.hz}" ได้แล้ว`);
+      } else {
+        delete S.known[w.hz];
+        showToast(`🔄 เก็บ "${w.hz}" ไว้ทบทวนอีกครั้ง`);
+      }
+
+      if (S.todayLog.date !== TODAY_STR) S.todayLog = { date: TODAY_STR, count: 0 };
+      S.todayLog.count += 1;
+      saveState(true);
+
+      fcIndex = (fcIndex + 1) % fcQueue.length;
+      fcFlipped = false;
+      fcGradedThisCard = false;
+      render();
+    }
+
+    function shuffleFc() {
+      for (let i = fcQueue.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcQueue[i], fcQueue[j]] = [fcQueue[j], fcQueue[i]];
+      }
+      fcIndex = 0;
+      fcFlipped = false;
+      fcGradedThisCard = false;
+      showToast('🔀 สลับลำดับการ์ดแล้ว');
+      render();
+    }
+
+    /* =====================================================================
+       9. TAB 3: MASTERY TABLE & CHART (ตารางจำศัพท์ 田字格 + กราฟ %)
+       ===================================================================== */
+    let gridFilterStatus = 'all'; // 'all' | 'known' | 'learning' | 'unseen'
+    let gridPageLimit = 120;
+
+    function renderGridTab() {
+      const totalAll = VOCAB.length;
+      const knownAll = VOCAB.filter(w => isKnown(w.hz)).length;
+      const learningAll = VOCAB.filter(w => !isKnown(w.hz) && (S.stat[w.hz] || 0) > 0).length;
+      const unseenAll = Math.max(0, totalAll - knownAll - learningAll);
+      const pctAll = totalAll ? ((knownAll / totalAll) * 100).toFixed(1) : '0.0';
+
+      // SVG Donut Chart values
+      const r = 42, c = 2 * Math.PI * r;
+      const knownLen = totalAll ? (knownAll / totalAll) * c : 0;
+      const learnLen = totalAll ? (learningAll / totalAll) * c : 0;
+
+      // Per-level breakdown
+      const levelBars = [1, 2, 3, 4, 5, 6].map(lv => {
+        const list = VOCAB.filter(w => w.level === lv);
+        const k = list.filter(w => isKnown(w.hz)).length;
+        const pct = list.length ? Math.round((k / list.length) * 100) : 0;
+        return `
+          <div style="margin:7px 0">
+            <div class="between" style="font-size:13px;margin-bottom:3px">
+              <span><b>HSK ${lv}</b> <span class="muted">(${k}/${list.length} คำ)</span></span>
+              <span style="font-weight:700;color:var(--ok)">${pct}%</span>
+            </div>
+            <div class="prog-bar" style="margin-top:0;height:7px"><i style="width:${pct}%"></i></div>
+          </div>
+        `;
+      }).join('');
+
+      // Filtered sorted A-Z list for Tianzige grid
+      let list = getFilteredVocab(true);
+      if (gridFilterStatus === 'known') list = list.filter(w => isKnown(w.hz));
+      else if (gridFilterStatus === 'learning') list = list.filter(w => !isKnown(w.hz) && (S.stat[w.hz] || 0) > 0);
+      else if (gridFilterStatus === 'unseen') list = list.filter(w => !isKnown(w.hz) && !(S.stat[w.hz] || 0));
+
+      const shown = list.slice(0, gridPageLimit);
+
+      return `
+        <div class="card">
+          <div class="between" style="margin-bottom:10px">
+            <strong style="font-size:17px">📊 กราฟความก้าวหน้าการจำศัพท์</strong>
+            <span class="known-badge">${knownAll} / ${totalAll} คำ (${pctAll}%)</span>
+          </div>
+
+          <div class="row" style="gap:18px;align-items:center;margin-bottom:12px">
+            <svg width="106" height="106" viewBox="0 0 106 106" style="flex-shrink:0">
+              <circle cx="53" cy="53" r="${r}" fill="none" stroke="var(--bg-soft)" stroke-width="11"/>
+              <circle cx="53" cy="53" r="${r}" fill="none" stroke="var(--warn)" stroke-width="11"
+                stroke-dasharray="${learnLen} ${c}" stroke-dashoffset="${-knownLen}" transform="rotate(-90 53 53)"/>
+              <circle cx="53" cy="53" r="${r}" fill="none" stroke="var(--ok)" stroke-width="11"
+                stroke-dasharray="${knownLen} ${c}" transform="rotate(-90 53 53)"/>
+              <text x="53" y="57" text-anchor="middle" fill="var(--tx)" font-size="16" font-weight="800">${Math.round(Number(pctAll))}%</text>
+            </svg>
+            <div style="flex:1;min-width:160px;font-size:13.5px">
+              <div class="between" style="margin:4px 0"><span>🟢 จำได้แล้ว</span><b>${knownAll} คำ</b></div>
+              <div class="between" style="margin:4px 0"><span>🟠 กำลังทวน</span><b>${learningAll} คำ</b></div>
+              <div class="between" style="margin:4px 0"><span>⚪ ยังไม่เรียน</span><b>${unseenAll} คำ</b></div>
+            </div>
+          </div>
+
+          ${levelBars}
+        </div>
+
+        ${levelSelectorHtml()}
+
+        <div class="between" style="margin-bottom:10px">
+          <div class="chip-scroll">
+            <button class="lv-chip ${gridFilterStatus==='all'?'active':''}" onclick="setGridStatus('all')">ทั้งหมด (${list.length})</button>
+            <button class="lv-chip ${gridFilterStatus==='known'?'active':''}" onclick="setGridStatus('known')">🟢 จำได้แล้ว</button>
+            <button class="lv-chip ${gridFilterStatus==='learning'?'active':''}" onclick="setGridStatus('learning')">🟠 กำลังทวน</button>
+            <button class="lv-chip ${gridFilterStatus==='unseen'?'active':''}" onclick="setGridStatus('unseen')">⚪ ยังไม่เรียน</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-bottom:8px;font-size:12.5px">
+          💡 แตะที่ช่องตารางคัดศัพท์ (田字格) เพื่อสลับสถานะ <b>จำได้แล้ว / ยังไม่จำ</b> และฟังเสียงทันที (เรียง A–Z)
+        </div>
+
+        <div class="tz-grid">
+          ${shown.map(w => {
+            const k = isKnown(w.hz);
+            const l = !k && (S.stat[w.hz] || 0) > 0;
+            const cls = k ? 'mastered' : (l ? 'learning' : '');
+            return `
+              <div class="tz-cell ${cls}" onclick="toggleGridWord('${escapeHtml(w.hz)}')" title="${escapeHtml(w.py)} — ${escapeHtml(getMeaning(w))}">
+                <div class="tz-hz hz-font">${renderColoredHanzi(w.hz, S.colorChars)}</div>
+                <div class="tz-py">${escapeHtml(w.py)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${list.length > shown.length ? `
+          <div style="text-align:center;margin-top:14px">
+            <button class="btn" onclick="gridPageLimit += 120; render()">แสดงเพิ่มอีก (${list.length - shown.length} คำที่เหลือ)</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function setGridStatus(st) {
+      gridFilterStatus = st;
+      gridPageLimit = 120;
+      render();
+    }
+
+    function toggleGridWord(hz) {
+      speakZh(hz);
+      if (isKnown(hz)) {
+        delete S.known[hz];
+        showToast(`เปลี่ยน "${hz}" เป็นยังไม่จำ`);
+      } else {
+        S.known[hz] = Date.now();
+        S.stat[hz] = (S.stat[hz] || 0) + 1;
+        showToast(`🟢 จำ "${hz}" ได้แล้ว!`);
+      }
+      saveState(true);
+      render();
+    }
+
+    /* =====================================================================
+       10. TAB 4: WORD NETWORK (Bouncy 2D Spring Physics + Mobile UX)
+       ===================================================================== */
+    let wnMode = 'graph'; // 'graph' | 'list'
+    let wnSearch = '';
+    let wnSelectedHz = '';
+    let wnAnimId = null;
+    let wnNodes = [];
+    let wnEdges = [];
+    let wnCam = { x: 0, y: 0, zoom: 1 };
+    let wnDragNode = null;
+    let wnPanning = false;
+    let wnLastPtr = { x: 0, y: 0 };
+
+    function renderNetworkTab() {
+      const pool = getFilteredVocab(true);
+      const q = wnSearch.trim().toLowerCase();
+      const filtered = q
+        ? pool.filter(w => w.hz.includes(q) || normalizePinyin(w.py).includes(normalizePinyin(q)) || getMeaning(w).toLowerCase().includes(q))
+        : pool;
+
+      const selectedWord = WORD_DICT.get(wnSelectedHz) || filtered[0] || pool[0];
+      if (selectedWord) wnSelectedHz = selectedWord.hz;
+
+      // Related words sharing any Hanzi character
+      const related = selectedWord ? VOCAB_AZ.filter(w => {
+        if (w.hz === selectedWord.hz) return false;
+        for (const ch of selectedWord.hz) {
+          if (/[\u4e00-\u9fff]/.test(ch) && w.hz.includes(ch)) return true;
+        }
+        return false;
+      }).slice(0, 18) : [];
+
+      return `
+        ${levelSelectorHtml()}
+
+        <div class="row" style="margin-bottom:10px">
+          <input type="text" style="flex:1;min-width:150px" placeholder="ค้นหาคำศูนย์กลาง (เช่น 电, 学, 人)..."
+            value="${escapeHtml(wnSearch)}" oninput="wnSearch=this.value; rebuildWnGraph(); render();" />
+          <button class="btn sm ${wnMode==='graph'?'primary':''}" onclick="wnMode='graph'; render();">🕸️ กราฟเด้งดึ๋ง</button>
+          <button class="btn sm ${wnMode==='list'?'primary':''}" onclick="wnMode='list'; render();">📱 รายการมือถือ</button>
+        </div>
+
+        ${wnMode === 'graph' ? `
+          <div class="wn-box">
+            <canvas id="wnCanvas"></canvas>
+            <div class="wn-controls">
+              <button class="btn sm" onclick="wnZoom(1.2)" title="ซูมเข้า">+</button>
+              <button class="btn sm" onclick="wnZoom(0.83)" title="ซูมออก">−</button>
+              <button class="btn sm" onclick="wnResetCam()" title="รีเซ็ตมุมมอง">↺</button>
+            </div>
+            ${selectedWord ? `
+              <div class="wn-sheet">
+                <div class="between">
+                  <div>
+                    <span class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(selectedWord.hz, S.colorChars)}</span>
+                    <span style="color:#fda4af;font-weight:700;margin-left:8px">${escapeHtml(selectedWord.py)}</span>
+                    <span class="lv-chip active" style="padding:1px 7px;font-size:11px;margin-left:6px">HSK ${selectedWord.level}</span>
+                  </div>
+                  <button class="btn sm" onclick="speakZh('${escapeHtml(selectedWord.hz)}')">🔊 ฟัง</button>
+                </div>
+                <div style="font-size:14px;margin-top:3px">${escapeHtml(getMeaning(selectedWord))}</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px">
+                  คำที่เชื่อมกัน (${related.length}):
+                  ${related.slice(0, 6).map(r => `<span style="color:#fff;text-decoration:underline;cursor:pointer;margin-right:6px" onclick="selectWnNode('${escapeHtml(r.hz)}')">${escapeHtml(r.hz)}</span>`).join('') || 'ลากวงกลมเพื่อดูแรงสปริง'}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:6px">
+            💡 ใช้นิ้วหรือเมาส์ลากวงกลมคำศัพท์ได้เลย — คำที่มีตัวอักษรจีนร่วมกันจะถูกดึงตามแบบสปริงเด้งดึ๋งๆ
+          </div>
+        ` : `
+          ${selectedWord ? `
+            <div class="card" style="border-color:var(--accent)">
+              <div class="between">
+                <div>
+                  <span class="hz-font" style="font-size:30px;font-weight:800">${renderColoredHanzi(selectedWord.hz, S.colorChars)}</span>
+                  <span style="color:var(--accent);font-weight:700;margin-left:8px">${escapeHtml(selectedWord.py)}</span>
+                </div>
+                <button class="btn sm" onclick="speakZh('${escapeHtml(selectedWord.hz)}')">🔊 ฟัง</button>
+              </div>
+              <div style="font-weight:700;margin-top:4px">${escapeHtml(getMeaning(selectedWord))}</div>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+                <div class="muted" style="margin-bottom:6px">คำศัพท์ที่ใช้อักษรร่วมกัน (${related.length} คำ · เรียง A–Z):</div>
+                <div class="row">
+                  ${related.map(r => `
+                    <button class="btn sm" onclick="wnSelectedHz='${escapeHtml(r.hz)}'; speakZh('${escapeHtml(r.hz)}'); render();">
+                      <span class="hz-font">${renderColoredHanzi(r.hz, S.colorChars)}</span>
+                      <span class="muted" style="font-size:11.5px">${escapeHtml(r.py)}</span>
+                    </button>
+                  `).join('') || '<span class="muted">ไม่พบคำที่มีอักษรร่วมกัน</span>'}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+          <div class="card">
+            <div class="muted" style="margin-bottom:8px">เลือกคำศัพท์เพื่อดูเครือข่าย (เรียง A–Z):</div>
+            ${filtered.slice(0, 60).map(w => `
+              <div class="between" style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer"
+                onclick="wnSelectedHz='${escapeHtml(w.hz)}'; speakZh('${escapeHtml(w.hz)}'); render();">
+                <div>
+                  <span class="hz-font" style="font-size:20px;font-weight:700">${renderColoredHanzi(w.hz, S.colorChars)}</span>
+                  <span style="color:var(--accent);margin-left:8px;font-size:14px">${escapeHtml(w.py)}</span>
+                </div>
+                <span class="muted" style="font-size:13px">${escapeHtml(getMeaning(w))}</span>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function rebuildWnGraph() {
+      const pool = getFilteredVocab(true);
+      const q = wnSearch.trim().toLowerCase();
+      let center = q
+        ? pool.find(w => w.hz === q || w.hz.includes(q) || normalizePinyin(w.py).includes(normalizePinyin(q)))
+        : (WORD_DICT.get(wnSelectedHz) || pool[0]);
+      if (!center) center = pool[0];
+      if (!center) return;
+      wnSelectedHz = center.hz;
+
+      // Gather connected cluster (up to 38 nodes so spring physics stays 60fps on mobile)
+      const cluster = [center];
+      const added = new Set([center.hz]);
+      const chars = Array.from(center.hz).filter(c => /[\u4e00-\u9fff]/.test(c));
+
+      for (const w of VOCAB_AZ) {
+        if (cluster.length >= 38) break;
+        if (added.has(w.hz)) continue;
+        if (chars.some(c => w.hz.includes(c))) {
+          cluster.push(w);
+          added.add(w.hz);
+        }
+      }
+      // Fill up with level neighbors if isolated word
+      if (cluster.length < 18) {
+        for (const w of pool) {
+          if (cluster.length >= 24) break;
+          if (!added.has(w.hz)) {
+            cluster.push(w);
+            added.add(w.hz);
+          }
+        }
+      }
+
+      wnNodes = cluster.map((w, i) => {
+        const angle = (i / cluster.length) * Math.PI * 2;
+        const dist = i === 0 ? 0 : 75 + (i % 4) * 38;
+        return {
+          word: w,
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist,
+          vx: 0,
+          vy: 0,
+          r: i === 0 ? 30 : 22
+        };
+      });
+
+      wnEdges = [];
+      for (let i = 0; i < wnNodes.length; i++) {
+        for (let j = i + 1; j < wnNodes.length; j++) {
+          const a = wnNodes[i].word.hz;
+          const b = wnNodes[j].word.hz;
+          let shared = '';
+          for (const ch of a) {
+            if (/[\u4e00-\u9fff]/.test(ch) && b.includes(ch)) {
+              shared = ch;
+              break;
+            }
+          }
+          if (shared) {
+            wnEdges.push({ a: i, b: j, shared });
+          }
+        }
+      }
+    }
+
+    function selectWnNode(hz) {
+      wnSelectedHz = hz;
+      rebuildWnGraph();
+      render();
+    }
+
+    function wnZoom(factor) {
+      wnCam.zoom = Math.min(2.6, Math.max(0.45, wnCam.zoom * factor));
+    }
+    function wnResetCam() {
+      wnCam = { x: 0, y: 0, zoom: 1 };
+    }
+
+    function startWnPhysics() {
+      cancelAnimationFrame(wnAnimId);
+      const canvas = document.getElementById('wnCanvas');
+      if (!canvas) return;
+      if (!wnNodes.length) rebuildWnGraph();
+
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
+      resize();
+
+      function screenToWorld(sx, sy) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (sx - rect.left - rect.width / 2 - wnCam.x) / wnCam.zoom,
+          y: (sy - rect.top - rect.height / 2 - wnCam.y) / wnCam.zoom
+        };
+      }
+
+      canvas.onpointerdown = (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        const pt = screenToWorld(e.clientX, e.clientY);
+        wnLastPtr = { x: e.clientX, y: e.clientY };
+        wnDragNode = null;
+        for (let i = wnNodes.length - 1; i >= 0; i--) {
+          const n = wnNodes[i];
+          if (Math.hypot(pt.x - n.x, pt.y - n.y) <= n.r + 8) {
+            wnDragNode = n;
+            wnSelectedHz = n.word.hz;
+            speakZh(n.word.hz);
+            // Update sheet text without full DOM rebuild
+            const sheet = document.querySelector('.wn-sheet');
+            if (sheet) {
+              sheet.querySelector('.hz-font').innerHTML = renderColoredHanzi(n.word.hz, S.colorChars);
+              sheet.children[0].children[0].children[1].textContent = n.word.py;
+              sheet.children[0].children[0].children[2].textContent = `HSK ${n.word.level}`;
+              sheet.children[1].textContent = getMeaning(n.word);
+            }
+            break;
+          }
+        }
+        if (!wnDragNode) wnPanning = true;
+      };
+
+      canvas.onpointermove = (e) => {
+        if (wnDragNode) {
+          const pt = screenToWorld(e.clientX, e.clientY);
+          wnDragNode.vx = (pt.x - wnDragNode.x) * 0.35;
+          wnDragNode.vy = (pt.y - wnDragNode.y) * 0.35;
+          wnDragNode.x = pt.x;
+          wnDragNode.y = pt.y;
+        } else if (wnPanning) {
+          wnCam.x += e.clientX - wnLastPtr.x;
+          wnCam.y += e.clientY - wnLastPtr.y;
+          wnLastPtr = { x: e.clientX, y: e.clientY };
+        }
+      };
+
+      canvas.onpointerup = () => {
+        wnDragNode = null;
+        wnPanning = false;
+      };
+
+      function tick() {
+        if (currentTab !== 'network' || wnMode !== 'graph') return;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.round(rect.width * dpr)) resize();
+
+        // Bouncy Spring Physics Step
+        const kSpring = 0.032; // bouncy stiffness
+        const damping = 0.86;  // underdamped bounce
+        const restLen = 108;
+
+        for (let i = 0; i < wnNodes.length; i++) {
+          const a = wnNodes[i];
+          // Gentle gravity to center
+          a.vx += -a.x * 0.0025;
+          a.vy += -a.y * 0.0025;
+
+          for (let j = i + 1; j < wnNodes.length; j++) {
+            const b = wnNodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let d = Math.hypot(dx, dy) || 1;
+            if (d < 150) {
+              const rep = (150 - d) * 0.018;
+              const fx = (dx / d) * rep;
+              const fy = (dy / d) * rep;
+              a.vx -= fx; a.vy -= fy;
+              b.vx += fx; b.vy += fy;
+            }
+          }
+        }
+
+        for (const edge of wnEdges) {
+          const a = wnNodes[edge.a];
+          const b = wnNodes[edge.b];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const force = (d - restLen) * kSpring;
+          const fx = (dx / d) * force;
+          const fy = (dy / d) * force;
+          a.vx += fx; a.vy += fy;
+          b.vx -= fx; b.vy -= fy;
+        }
+
+        for (const n of wnNodes) {
+          if (n === wnDragNode) continue;
+          n.vx *= damping;
+          n.vy *= damping;
+          n.x += n.vx;
+          n.y += n.vy;
+        }
+
+        // Render
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        ctx.translate(rect.width / 2 + wnCam.x, rect.height / 2 + wnCam.y);
+        ctx.scale(wnCam.zoom, wnCam.zoom);
+
+        // Edges
+        for (const edge of wnEdges) {
+          const a = wnNodes[edge.a];
+          const b = wnNodes[edge.b];
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = 'rgba(249, 107, 82, 0.35)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // Nodes
+        for (const n of wnNodes) {
+          const isSel = n.word.hz === wnSelectedHz;
+          const known = isKnown(n.word.hz);
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? '#f96b52' : (known ? '#14532d' : '#182032');
+          ctx.fill();
+          ctx.lineWidth = isSel ? 2.5 : 1.5;
+          ctx.strokeStyle = isSel ? '#fff' : (known ? '#22c55e' : 'rgba(255,255,255,0.2)');
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff';
+          ctx.font = `700 ${n.word.hz.length >= 3 ? 12 : 14}px "Noto Sans SC", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.word.hz, n.x, n.y);
+        }
+
+        ctx.restore();
+        wnAnimId = requestAnimationFrame(tick);
+      }
+
+      wnAnimId = requestAnimationFrame(tick);
+    }
+
+    /* =====================================================================
+       11. TAB 5: MORE TOOLS (All Functional & Sorted A-Z)
+       ===================================================================== */
+    function renderMoreTab() {
+      if (currentMoreTool === 'menu') {
+        return `
+          <div style="font-size:20px;font-weight:800;margin-bottom:4px">✨ เครื่องมือฝึกภาษาจีนทั้งหมด</div>
+          <div class="muted" style="margin-bottom:14px">ทุกหมวดคำศัพท์เรียง A–Z อัตโนมัติ พร้อมระบบล็อกคำตอบเมื่อเลือกแล้ว</div>
+
+          <div class="tools-grid">
+            <button class="tool-tile" onclick="navTo('more','dict')">
+              <span class="tool-ico">📚</span>
+              <span class="tool-name">คลังศัพท์ A–Z</span>
+              <span class="tool-desc">ค้นหา แก้คำแปลไทย ฟังเสียง</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','reading')">
+              <span class="tool-ico">📖</span>
+              <span class="tool-name">อ่าน HSK (สอบจริง)</span>
+              <span class="tool-desc">บทความยาว แตะดูคำแปลได้</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','listening')">
+              <span class="tool-ico">🎧</span>
+              <span class="tool-name">โหมดฟัง (สอบจริง)</span>
+              <span class="tool-desc">ฟังเสียงเลือกคำตอบ + เฉลย</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','writing')">
+              <span class="tool-ico">✍️</span>
+              <span class="tool-name">เขียน HSK + ให้คะแนน</span>
+              <span class="tool-desc">กำหนดโจทย์ & ตัวอักษรขั้นต่ำ</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','mock')">
+              <span class="tool-ico">📝</span>
+              <span class="tool-name">Mock Test</span>
+              <span class="tool-desc">ข้อสอบ 10 ข้อ ล็อกคำตอบ</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','similar')">
+              <span class="tool-ico">🔀</span>
+              <span class="tool-name">คำใกล้เคียง</span>
+              <span class="tool-desc">เปรียบเทียบคำสับสน + ควิซ</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','stroke')">
+              <span class="tool-ico">🖌️</span>
+              <span class="tool-name">คัดจีน 田字格</span>
+              <span class="tool-desc">ฝึกเขียนลากเส้นบนหน้าจอ</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','decomp')">
+              <span class="tool-ico">🧩</span>
+              <span class="tool-name">แตกศัพท์ & หมวดนำ</span>
+              <span class="tool-desc">แยกองค์ประกอบตัวอักษร</span>
+            </button>
+            <button class="tool-tile" onclick="navTo('more','backup')">
+              <span class="tool-ico">⚙️</span>
+              <span class="tool-name">ตั้งค่า & สำรองข้อมูล</span>
+              <span class="tool-desc">ธีม สีตัวอักษร Export/Import</span>
+            </button>
+          </div>
+        `;
+      }
+
+      const backBar = `
+        <div class="between" style="margin-bottom:12px">
+          <button class="btn sm" onclick="navTo('more','menu')">← กลับเมนูอื่นๆ</button>
+          <span class="muted" style="font-size:12.5px">เรียง A–Z อัตโนมัติ</span>
+        </div>
+      `;
+
+      if (currentMoreTool === 'dict') return backBar + renderDictionaryTool();
+      if (currentMoreTool === 'reading') return backBar + renderReadingTool();
+      if (currentMoreTool === 'listening') return backBar + renderListeningTool();
+      if (currentMoreTool === 'writing') return backBar + renderWritingTool();
+      if (currentMoreTool === 'mock') return backBar + renderMockTestTool();
+      if (currentMoreTool === 'similar') return backBar + renderSimilarTool();
+      if (currentMoreTool === 'stroke') return backBar + renderStrokeTool();
+      if (currentMoreTool === 'decomp') return backBar + renderDecompTool();
+      if (currentMoreTool === 'backup') return backBar + renderBackupTool();
+      return backBar;
+    }
+
+    /* --- 11.1 Dictionary A-Z --- */
+    let dictSearch = '';
+    let dictLetter = '';
+    let dictLimit = 60;
+
+    function renderDictionaryTool() {
+      let list = getFilteredVocab(true);
+      if (dictLetter) {
+        list = list.filter(w => normalizePinyin(w.py).startsWith(dictLetter.toLowerCase()));
+      }
+      if (dictSearch.trim()) {
+        const q = dictSearch.trim().toLowerCase();
+        const qNorm = normalizePinyin(q);
+        list = list.filter(w =>
+          w.hz.includes(q) ||
+          normalizePinyin(w.py).includes(qNorm) ||
+          getMeaning(w).toLowerCase().includes(q) ||
+          (w.en && w.en.toLowerCase().includes(q))
+        );
+      }
+      const shown = list.slice(0, dictLimit);
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+      return `
+        ${levelSelectorHtml()}
+        <div class="card">
+          <input type="text" style="width:100%;margin-bottom:8px" placeholder="ค้นหาตัวจีน / พินอิน / ความหมายไทย..."
+            value="${escapeHtml(dictSearch)}" oninput="dictSearch=this.value; dictLimit=60; render();" />
+          <div class="chip-scroll">
+            <button class="lv-chip ${dictLetter===''?'active':''}" onclick="dictLetter=''; dictLimit=60; render();">A–Z</button>
+            ${letters.map(L => `<button class="lv-chip ${dictLetter===L?'active':''}" onclick="dictLetter='${L}'; dictLimit=60; render();">${L}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="muted" style="margin-bottom:8px">พบ ${list.length} คำ (เรียงพินอิน A–Z)</div>
+        ${shown.map(w => `
+          <div class="card" style="padding:12px 14px;margin-bottom:8px">
+            <div class="between">
+              <div>
+                <span class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(w.hz, S.colorChars)}</span>
+                <span style="color:var(--accent);font-weight:700;margin-left:8px">${escapeHtml(w.py)}</span>
+                <span class="lv-chip active" style="padding:1px 7px;font-size:11px;margin-left:6px">HSK ${w.level}</span>
+              </div>
+              <div class="row">
+                <button class="btn sm" onclick="speakZh('${escapeHtml(w.hz)}')">🔊</button>
+                <button class="btn sm ${isKnown(w.hz)?'ok':''}" onclick="toggleGridWord('${escapeHtml(w.hz)}')">${isKnown(w.hz)?'✓ จำได้':'+ จำ'}</button>
+              </div>
+            </div>
+            <div style="font-weight:700;margin-top:4px">${escapeHtml(getMeaning(w))}</div>
+            ${w.en ? `<div class="muted" style="font-size:12.5px">${escapeHtml(w.en)}</div>` : ''}
+            ${w.ex ? `<div class="muted hz-font" style="font-size:14px;margin-top:4px" onclick="speakZh('${escapeHtml(w.ex)}')">💬 ${renderColoredHanzi(w.ex, S.colorChars)}</div>` : ''}
+          </div>
+        `).join('')}
+
+        ${list.length > shown.length ? `
+          <div style="text-align:center;margin-top:10px">
+            <button class="btn" onclick="dictLimit += 60; render()">โหลดเพิ่มอีก (${list.length - shown.length} คำ)</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* --- 11.2 Reading HSK (Long Passages + Tap-to-Translate + Locked Answers) --- */
+    const READING_PASSAGES = [
+      {
+        level: 3,
+        title: "การปรับตัวในเมืองใหญ่ (HSK 3)",
+        passage: "刚搬到北京的时候，小王觉得很不习惯。每天早上地铁里人都特别多，有时候甚至连站的地方都没有。而且北方的冬天非常冷，经常刮大风，他刚来第一个月就感冒发烧了。\n后来，在公司同事的热情帮助下，小王慢慢适应了这里的生活。他开始每天早上六点半起床去公园锻炼身体，周末还会和朋友们一起去爬山或者参观博物馆。现在他觉得，只要保持积极的态度，不管遇到什么困难都能解决。",
+        question: "根据短文，小王现在对北京的生活有什么看法？",
+        options: [
+          "A. 觉得冬天太冷，打算马上搬回老家",
+          "B. 已经适应了，认为保持积极态度就能解决困难",
+          "C. 每天坐地铁太累，没有时间锻炼身体",
+          "D. 不喜欢和公司同事一起去博物馆"
+        ],
+        answer: 1,
+        explanation: "ในย่อหน้าสุดท้ายระบุว่า 小王慢慢适应了这里的生活 (ค่อยๆ ปรับตัวเข้ากับชีวิตที่นี่ได้แล้ว) และ 只要保持积极的态度，不管遇到什么困难都能解决 (ขอเพียงรักษาทัศนคติเชิงบวก ไม่ว่าจะเจออุปสรรคอะไรก็แก้ไขได้)"
+      },
+      {
+        level: 4,
+        title: "ความสำคัญของการสื่อสารในที่ทำงาน (HSK 4)",
+        passage: "在现代社会，无论从事什么职业，良好的沟通能力都是成功的关键之一。很多时候，工作中出现问题并不是因为员工的专业技术不够，而是因为双方没有及时交流，导致产生了不必要的误会。\n当我们在工作中遇到不同意见时，首先应该冷静地听对方把话说完，尊重别人的想法，然后再礼貌地表达自己的观点。如果只考虑自己的利益而拒绝合作，不仅会影响工作效率，还会破坏同事之间的信任。",
+        question: "作者认为工作中出现误会的主要原因是什么？",
+        options: [
+          "A. 员工的专业技术水平太低",
+          "B. 双方没有及时进行交流沟通",
+          "C. 公司规定的工作任务太复杂",
+          "D. 大家都不愿意加班完成任务"
+        ],
+        answer: 1,
+        explanation: "ในบทความระบุชัดเจนว่า 而是因为双方没有及时交流，导致产生了不必要的误会 (เป็นเพราะทั้งสองฝ่ายไม่ได้สื่อสารแลกเปลี่ยนกันอย่างทันท่วงที จึงทำให้เกิดความเข้าใจผิดที่ไม่จำเป็น)"
+      },
+      {
+        level: 5,
+        title: "การพัฒนาเทคโนโลยีสีเขียวและสิ่งแวดล้อม (HSK 5)",
+        passage: "随着全球经济的快速发展，能源消耗和环境污染问题日益严重。为了实现可持续发展，越来越多的企业开始重视绿色技术的研发与应用。例如，许多汽车制造商正在大力推广电动汽车，以减少对传统汽油的依赖。\n然而，环保不仅仅是政府和企业的责任，它与每个人的日常生活都密切相关。如果我们都能养成节约用水、减少使用塑料袋、尽量乘坐公共交通工具的好习惯，就能为保护地球环境做出自己的贡献。",
+        question: "关于保护环境，这篇文章主要想告诉我们什么？",
+        options: [
+          "A. 环保只需要政府制定严格的法律",
+          "B. 电动汽车已经完全取代了传统汽车",
+          "C. 环保需要企业技术创新，也需要每个人从日常小事做起",
+          "D. 经济发展必然会导致严重的环境污染"
+        ],
+        answer: 2,
+        explanation: "บทความกล่าวทั้งบทบาทของภาคธุรกิจในการพัฒนาเทคโนโลยีสีเขียว (绿色技术的研发与应用) และสรุปว่า环保ไม่ได้เป็นเพียงหน้าที่ของรัฐบาลหรือบริษัท แต่ทุกคนสามารถมีส่วนร่วมได้จากนิสัยในชีวิตประจำวัน"
+      }
+    ];
+    let readIdx = 0;
+    let readSelected = null;
+
+    function renderReadingTool() {
+      const item = READING_PASSAGES[readIdx % READING_PASSAGES.length];
+      const locked = readSelected !== null;
+
+      return `
+        <div class="card">
+          <div class="between" style="margin-bottom:8px">
+            <span class="lv-chip active">HSK ${item.level} · ข้อที่ ${readIdx + 1}/${READING_PASSAGES.length}</span>
+            <button class="btn sm" onclick="speakZh(\`${escapeHtml(item.passage.replace(/\n/g, ' '))}\`, 0.9)">🔊 ฟังบทความ</button>
+          </div>
+          <div style="font-weight:800;font-size:17px;margin-bottom:8px">${escapeHtml(item.title)}</div>
+          <div class="muted" style="font-size:12.5px;margin-bottom:8px">👆 แตะที่ตัวอักษรจีนในบทความเพื่อดูคำอ่านและคำแปล</div>
+
+          <div class="passage-box">${makeInteractivePassage(item.passage)}</div>
+
+          <div style="font-weight:700;margin:14px 0 8px">❓ ${escapeHtml(item.question)}</div>
+          ${item.options.map((opt, idx) => {
+            let cls = 'quiz-opt';
+            if (locked) {
+              if (idx === item.answer) cls += ' correct';
+              else if (idx === readSelected) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerReading(${idx})">
+              <span>${escapeHtml(opt)}</span>
+              ${locked && idx === item.answer ? '<span>✅</span>' : (locked && idx === readSelected ? '<span>❌</span>' : '')}
+            </button>`;
+          }).join('')}
+
+          ${locked ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
+              <div style="font-weight:700;color:${readSelected === item.answer ? 'var(--ok)' : 'var(--accent)'}">
+                ${readSelected === item.answer ? '🎉 ตอบถูกต้อง!' : `❌ ตอบผิด — คำตอบที่ถูกคือข้อ ${['A','B','C','D'][item.answer]}`}
+              </div>
+              <div style="font-size:14px;margin-top:4px">${escapeHtml(item.explanation)}</div>
+              <div style="text-align:right;margin-top:10px">
+                <button class="btn primary" onclick="nextReading()">ข้อต่อไป -></button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerReading(idx) {
+      if (readSelected !== null) return;
+      readSelected = idx;
+      render();
+    }
+    function nextReading() {
+      readIdx = (readIdx + 1) % READING_PASSAGES.length;
+      readSelected = null;
+      closeCharPopup();
+      render();
+    }
+
+    /* --- 11.3 Listening HSK (Exam Style + Locked Answers + Script Reveal) --- */
+    const LISTENING_ITEMS = [
+      {
+        level: 3,
+        script: "女：喂，你在哪儿呢？电影还有十分钟就开始了。\n男：对不起，路上堵车太厉害了，我刚下地铁，马上就跑到电影院门口了。\n问：男的现在怎么样？",
+        options: [
+          "A. 已经在电影院里面看电影了",
+          "B. 刚下地铁，正在往电影院跑",
+          "C. 还在家里准备出门",
+          "D. 决定今天不去看电影了"
+        ],
+        answer: 1,
+        explanation: "ผู้ชายพูดว่า 我刚下地铁，马上就跑到电影院门口了 (เพิ่งลงจากรถไฟใต้ดิน กำลังจะวิ่งถึงหน้าโรงหนังแล้ว)"
+      },
+      {
+        level: 4,
+        script: "男：这份市场调查报告写得非常详细，数据也很准确，辛苦你了。\n女：哪里，这都是大家共同努力的结果。不过关于明年的销售计划，我还想再修改一下。\n问：女的接下来打算做什么？",
+        options: [
+          "A. 重新做一次市场调查",
+          "B. 修改明年的销售计划",
+          "C. 向经理申请加薪",
+          "D. 打印这份报告发给大家"
+        ],
+        answer: 1,
+        explanation: "ผู้หญิงพูดว่า 关于明年的销售计划，我还想再修改一下 (เกี่ยวกับแผนการขายปีหน้า ฉันยังอยากแก้ไขเพิ่มเติมอีกหน่อย)"
+      },
+      {
+        level: 5,
+        script: "男：听说你辞掉了原来的高薪工作，自己创业开了一家设计公司？\n女：是啊，虽然刚开始资金紧张，压力也很大，但能做自己真正感兴趣的事情，我觉得特别充实。\n问：女的对现在的创业生活有什么感受？",
+        options: [
+          "A. 后悔辞掉了原来的工作",
+          "B. 觉得压力太大想要放弃",
+          "C. 虽然辛苦但觉得很充实",
+          "D. 认为开公司非常轻松容易"
+        ],
+        answer: 2,
+        explanation: "ผู้หญิงระบุว่า 能做自己真正感兴趣的事情，我觉得特别充实 (ได้ทำสิ่งที่สนใจจริงๆ รู้สึกเติมเต็มและมีคุณค่ามาก)"
+      }
+    ];
+    let listenIdx = 0;
+    let listenSelected = null;
+
+    function renderListeningTool() {
+      const item = LISTENING_ITEMS[listenIdx % LISTENING_ITEMS.length];
+      const locked = listenSelected !== null;
+
+      return `
+        <div class="card">
+          <div class="between" style="margin-bottom:10px">
+            <span class="lv-chip active">HSK ${item.level} โหมดฟัง · ข้อที่ ${listenIdx + 1}/${LISTENING_ITEMS.length}</span>
+          </div>
+
+          <div class="card" style="background:var(--bg-soft);text-align:center">
+            <div style="font-size:36px;margin-bottom:6px">🎧</div>
+            <div class="muted" style="margin-bottom:10px">กดฟังบทสนทนา แล้วเลือกคำตอบที่ถูกต้อง (ตอบแล้วเปลี่ยนไม่ได้)</div>
+            <div class="row" style="justify-content:center">
+              <button class="btn primary" onclick="speakZh(\`${escapeHtml(item.script.replace(/\n/g, ' '))}\`, 0.95)">▶️ ฟังความเร็วปกติ</button>
+              <button class="btn" onclick="speakZh(\`${escapeHtml(item.script.replace(/\n/g, ' '))}\`, 0.72)">🐢 ฟังช้าๆ (0.72x)</button>
+            </div>
+          </div>
+
+          ${item.options.map((opt, idx) => {
+            let cls = 'quiz-opt';
+            if (locked) {
+              if (idx === item.answer) cls += ' correct';
+              else if (idx === listenSelected) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerListening(${idx})">
+              <span>${escapeHtml(opt)}</span>
+              ${locked && idx === item.answer ? '<span>✅</span>' : (locked && idx === listenSelected ? '<span>❌</span>' : '')}
+            </button>`;
+          }).join('')}
+
+          ${locked ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
+              <div style="font-weight:700;color:${listenSelected === item.answer ? 'var(--ok)' : 'var(--accent)'}">
+                ${listenSelected === item.answer ? '🎉 ตอบถูกต้อง!' : `❌ ตอบผิด — คำตอบที่ถูกคือข้อ ${['A','B','C','D'][item.answer]}`}
+              </div>
+              <div class="passage-box" style="margin-top:8px;padding:10px;font-size:16px">
+                ${makeInteractivePassage(item.script)}
+              </div>
+              <div style="font-size:14px;margin-top:8px">💡 ${escapeHtml(item.explanation)}</div>
+              <div style="text-align:right;margin-top:10px">
+                <button class="btn primary" onclick="nextListening()">ข้อต่อไป -></button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerListening(idx) {
+      if (listenSelected !== null) return;
+      listenSelected = idx;
+      render();
+    }
+    function nextListening() {
+      listenIdx = (listenIdx + 1) % LISTENING_ITEMS.length;
+      listenSelected = null;
+      closeCharPopup();
+      render();
+    }
+
+    /* --- 11.4 Writing HSK (Prompt + Min Characters + Auto Grading) --- */
+    const WRITING_PROMPTS = [
+      {
+        level: 4,
+        title: "แต่งย่อหน้าสั้นจากคำศัพท์ที่กำหนด (HSK 4)",
+        minChars: 40,
+        keywords: ["坚持", "成功", "困难", "鼓励"],
+        instruction: "ใช้คำศัพท์ทั้ง 4 คำที่กำหนดให้เขียนเรื่องราวหรือข้อคิดสั้นๆ ความยาวอย่างน้อย 40 ตัวอักษรจีน",
+        modelAnswer: "在学习汉语的过程中，我们经常会遇到各种各样的困难。每当我感到烦恼想放弃的时候，老师和朋友总是给我很多鼓励。我相信，只要大家坚持努力，就一定能够取得成功。"
+      },
+      {
+        level: 5,
+        title: "แสดงความคิดเห็นเกี่ยวกับเทคโนโลยีในชีวิตประจำวัน (HSK 5)",
+        minChars: 60,
+        keywords: ["科技", "方便", "效率", "交流"],
+        instruction: "เขียนแสดงความคิดเห็นเกี่ยวกับผลกระทบของเทคโนโลยีสมัยใหม่ โดยใช้คำที่กำหนดให้ครบ และมีความยาวอย่างน้อย 60 ตัวอักษรจีน",
+        modelAnswer: "随着现代科技的不断发展，智能手机和互联网已经深入到我们生活的方方面面。人们不仅可以通过网络随时随地进行交流，还能大大提高工作和学习的效率。虽然科技让生活变得越来越方便，但我们也要合理安排时间，不要过度依赖电子产品。"
+      }
+    ];
+    let writeIdx = 0;
+    let writeText = '';
+    let writeResult = null;
+
+    function countZhChars(str) {
+      return (String(str || '').match(/[\u4e00-\u9fff]/g) || []).length;
+    }
+
+    function renderWritingTool() {
+      const p = WRITING_PROMPTS[writeIdx % WRITING_PROMPTS.length];
+      const zhCount = countZhChars(writeText);
+
+      return `
+        <div class="card">
+          <div class="between" style="margin-bottom:8px">
+            <span class="lv-chip active">HSK ${p.level} พาร์ทเขียน · โจทย์ที่ ${writeIdx + 1}/${WRITING_PROMPTS.length}</span>
+            <button class="btn sm" onclick="writeIdx=(writeIdx+1)%WRITING_PROMPTS.length; writeText=''; writeResult=null; render();">เปลี่ยนโจทย์ ↻</button>
+          </div>
+          <div style="font-weight:800;font-size:17px">${escapeHtml(p.title)}</div>
+          <div class="muted" style="margin:4px 0 10px">${escapeHtml(p.instruction)}</div>
+
+          <div class="row" style="margin-bottom:10px">
+            <span class="muted">คำบังคับ:</span>
+            ${p.keywords.map(kw => {
+              const used = writeText.includes(kw);
+              return `<span class="lv-chip ${used ? 'active' : ''}" style="${used ? 'background:var(--ok);border-color:var(--ok)' : ''}">${used ? '✓ ' : ''}${kw}</span>`;
+            }).join('')}
+          </div>
+
+          <textarea rows="5" placeholder="พิมพ์คำตอบภาษาจีนที่นี่..." oninput="writeText=this.value; updateWriteCounter()">${escapeHtml(writeText)}</textarea>
+          <div class="between" style="margin-top:8px">
+            <span id="writeCounterEl" class="muted">ตัวอักษรจีน: <b>${zhCount}</b> / ขั้นต่ำ ${p.minChars} ตัว</span>
+            <button class="btn primary" onclick="gradeWriting()">📝 ส่งตรวจให้คะแนน</button>
+          </div>
+
+          ${writeResult ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
+              <div class="between">
+                <strong style="font-size:18px">คะแนนที่ได้: <span style="color:var(--ok)">${writeResult.score} / 100</span></strong>
+                <span class="lv-chip active">${writeResult.grade}</span>
+              </div>
+              <ul style="margin:8px 0;padding-left:20px;font-size:14px">
+                ${writeResult.notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+              </ul>
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+                <div class="between">
+                  <span class="muted" style="font-weight:700">ตัวอย่างคำตอบ (แตะตัวอักษรเพื่อดูคำแปล):</span>
+                  <button class="btn sm" onclick="speakZh('${escapeHtml(p.modelAnswer)}')">🔊 ฟัง</button>
+                </div>
+                <div class="passage-box" style="margin-top:6px;padding:10px;font-size:16px">
+                  ${makeInteractivePassage(p.modelAnswer)}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function updateWriteCounter() {
+      const p = WRITING_PROMPTS[writeIdx % WRITING_PROMPTS.length];
+      const el = document.getElementById('writeCounterEl');
+      if (el) {
+        const c = countZhChars(writeText);
+        el.innerHTML = `ตัวอักษรจีน: <b style="color:${c>=p.minChars?'var(--ok)':'var(--warn)'}">${c}</b> / ขั้นต่ำ ${p.minChars} ตัว`;
+      }
+    }
+
+    function gradeWriting() {
+      const p = WRITING_PROMPTS[writeIdx % WRITING_PROMPTS.length];
+      const zhCount = countZhChars(writeText);
+      if (zhCount === 0) {
+        showToast('กรุณาพิมพ์ข้อความภาษาจีนก่อนส่งตรวจ');
+        return;
+      }
+      const matchedKw = p.keywords.filter(kw => writeText.includes(kw));
+      const hasPunct = /[，。！？、]/.test(writeText);
+
+      const lenScore = Math.min(40, Math.round((zhCount / p.minChars) * 40));
+      const kwScore = Math.round((matchedKw.length / p.keywords.length) * 45);
+      const punctScore = hasPunct ? 15 : 5;
+      const total = Math.min(100, lenScore + kwScore + punctScore);
+
+      const notes = [
+        `ความยาวตัวอักษรจีน: ${zhCount}/${p.minChars} ตัว (${lenScore}/40 คะแนน)`,
+        `ใช้คำศัพท์บังคับครบ ${matchedKw.length}/${p.keywords.length} คำ (${kwScore}/45 คะแนน)`,
+        hasPunct ? 'ใช้เครื่องหมายวรรคตอนภาษาจีน (，。) ได้เหมาะสม (15/15 คะแนน)' : 'แนะนำให้ใส่เครื่องหมายวรรคตอนภาษาจีน เช่น ， และ 。 (5/15 คะแนน)'
+      ];
+      const grade = total >= 85 ? 'ดีเยี่ยม (优秀)' : (total >= 70 ? 'ผ่านเกณฑ์ดี (良好)' : 'ควรฝึกเพิ่มเติม (继续加油)');
+      writeResult = { score: total, notes, grade };
+      render();
+    }
+
+    /* --- 11.5 Mock Test (10 Questions + Locked Answers + Score History) --- */
+    let mockQuiz = null;
+
+    function startMockTest() {
+      const pool = getFilteredVocab(false);
+      if (pool.length < 4) return;
+      const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+      const questions = shuffled.map(target => {
+        const distractors = [...VOCAB]
+          .filter(w => w.hz !== target.hz)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+        const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+        return {
+          target,
+          choices,
+          answerIdx: choices.findIndex(c => c.hz === target.hz),
+          selectedIdx: null
+        };
+      });
+      mockQuiz = { questions, current: 0, saved: false };
+    }
+
+    function renderMockTestTool() {
+      if (!mockQuiz) startMockTest();
+      const q = mockQuiz.questions[mockQuiz.current];
+      const locked = q.selectedIdx !== null;
+      const isLast = mockQuiz.current === mockQuiz.questions.length - 1;
+      const score = mockQuiz.questions.filter(x => x.selectedIdx === x.answerIdx).length;
+
+      return `
+        ${levelSelectorHtml()}
+        <div class="card">
+          <div class="between" style="margin-bottom:10px">
+            <span class="lv-chip active">ข้อที่ ${mockQuiz.current + 1} / ${mockQuiz.questions.length}</span>
+            <span class="muted">คะแนนสะสม: <b>${score}</b></span>
+          </div>
+
+          <div style="text-align:center;padding:14px 0">
+            <div class="hz-font" style="font-size:46px;font-weight:800">${renderColoredHanzi(q.target.hz, S.colorChars)}</div>
+            <button class="btn sm" style="margin-top:6px" onclick="speakZh('${escapeHtml(q.target.hz)}')">🔊 ฟังเสียง</button>
+          </div>
+
+          ${q.choices.map((ch, idx) => {
+            let cls = 'quiz-opt';
+            if (locked) {
+              if (idx === q.answerIdx) cls += ' correct';
+              else if (idx === q.selectedIdx) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerMock(${idx})">
+              <span>${escapeHtml(getMeaning(ch))}</span>
+              ${locked ? `<span class="muted" style="font-size:12.5px">${escapeHtml(ch.py)}</span>` : ''}
+            </button>`;
+          }).join('')}
+
+          ${locked ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
+              <div style="font-weight:700;color:${q.selectedIdx === q.answerIdx ? 'var(--ok)' : 'var(--accent)'}">
+                ${q.selectedIdx === q.answerIdx ? '✅ ถูกต้อง!' : `❌ ผิด — เฉลย: ${escapeHtml(q.target.py)} (${escapeHtml(getMeaning(q.target))})`}
+              </div>
+              <div style="text-align:right;margin-top:10px">
+                ${!isLast
+                  ? `<button class="btn primary" onclick="mockQuiz.current++; render();">ข้อต่อไป -></button>`
+                  : `<button class="btn ok" onclick="finishMockTest()">สรุปผล & เริ่มชุดใหม่ ↻</button>`
+                }
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${S.tests && S.tests.length ? `
+          <div class="card">
+            <strong>🏆 ประวัติคะแนนสอบล่าสุด</strong>
+            ${S.tests.slice(-5).reverse().map(t => `
+              <div class="between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13.5px">
+                <span>${escapeHtml(t.date)} · ${t.level ? 'HSK ' + t.level : 'รวมทุกระดับ'}</span>
+                <b>${t.score}/${t.total}</b>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function answerMock(idx) {
+      const q = mockQuiz.questions[mockQuiz.current];
+      if (q.selectedIdx !== null) return;
+      q.selectedIdx = idx;
+      render();
+    }
+
+    function finishMockTest() {
+      const score = mockQuiz.questions.filter(x => x.selectedIdx === x.answerIdx).length;
+      S.tests.push({ date: TODAY_STR, level: S.level, score, total: mockQuiz.questions.length });
+      saveState(true);
+      showToast(`บันทึกคะแนน ${score}/${mockQuiz.questions.length} แล้ว`);
+      startMockTest();
+      render();
+    }
+
+    /* --- 11.6 Confusing / Similar Words --- */
+    const SIMILAR_PAIRS = [
+      { a: "刚才", b: "刚刚", diff: "刚才 เป็นคำนาม (เมื่อตะกี้) วางหน้าหรือหลังประธานได้ เช่น 他刚才走了 / 刚才他走了 · ส่วน 刚刚 เป็นคำวิเศษณ์ (เพิ่งจะ) วางหน้ากริยาเท่านั้น เช่น 他刚刚走" },
+      { a: "合适", b: "适合", diff: "合适 เป็นคำคุณศัพท์ (เหมาะสม) ไม่ตามด้วยกรรม เช่น 这双鞋很合适 · ส่วน 适合 เป็นคำกริยา (เหมาะกับ...) ตามด้วยกรรมได้ เช่น 这份工作很适合我" },
+      { a: "以为", b: "认为", diff: "以为 ใช้เมื่อเข้าใจไปเองแต่ความจริงไม่เป็นเช่นนั้น เช่น 我以为你回家了 · ส่วน 认为 ใช้แสดงความคิดเห็นอย่างจริงจัง เช่น 我认为这个办法很好" },
+      { a: "经历", b: "经验", diff: "经历 เน้นเหตุการณ์ที่เคยผ่านพบมา (ประสบการณ์ชีวิต) · ส่วน 经验 เน้นความรู้หรือทักษะที่ได้จากการลงมือทำ (ประสบการณ์ทำงาน)" }
+    ];
+    let simQuizIdx = 0;
+    let simSelected = null;
+
+    function renderSimilarTool() {
+      const pair = SIMILAR_PAIRS[simQuizIdx % SIMILAR_PAIRS.length];
+      const locked = simSelected !== null;
+
+      return `
+        <div class="card">
+          <strong>🔀 ทดสอบคำใกล้เคียง (ตอบแล้วล็อก)</strong>
+          <div style="margin:10px 0;font-size:15px">คำใดเป็นคำคุณศัพท์ที่ <b>ไม่สามารถตามด้วยกรรมได้โดยตรง</b> ในคู่ <b>${pair.a}</b> vs <b>${pair.b}</b>?</div>
+          ${[pair.a, pair.b].map((opt, idx) => {
+            const correctIdx = pair.a === '合适' ? 0 : 1;
+            let cls = 'quiz-opt';
+            if (locked) {
+              if (idx === correctIdx) cls += ' correct';
+              else if (idx === simSelected) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${locked?'disabled':''} onclick="simSelected=${idx}; render();">
+              <span class="hz-font" style="font-size:20px;font-weight:700">${opt}</span>
+            </button>`;
+          }).join('')}
+          ${locked ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:10px;margin-bottom:0">
+              <div style="font-size:14px">💡 ${escapeHtml(pair.diff)}</div>
+              <div style="text-align:right;margin-top:8px">
+                <button class="btn primary" onclick="simQuizIdx=(simQuizIdx+1)%SIMILAR_PAIRS.length; simSelected=null; render();">ข้อต่อไป -></button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        ${SIMILAR_PAIRS.map(p => `
+          <div class="card">
+            <div class="row" style="margin-bottom:6px">
+              <span class="hz-font" style="font-size:22px;font-weight:800;color:var(--accent)">${p.a}</span>
+              <span class="muted">vs</span>
+              <span class="hz-font" style="font-size:22px;font-weight:800;color:var(--info)">${p.b}</span>
+            </div>
+            <div style="font-size:14px">${escapeHtml(p.diff)}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    /* --- 11.7 Hanzi Stroke Canvas --- */
+    let strokeWordIdx = 0;
+    function renderStrokeTool() {
+      const pool = getFilteredVocab(true);
+      const w = pool[strokeWordIdx % pool.length] || VOCAB_AZ[0];
+      return `
+        ${levelSelectorHtml()}
+        <div class="card" style="text-align:center">
+          <div class="between" style="margin-bottom:8px">
+            <button class="btn sm" onclick="strokeWordIdx=(strokeWordIdx-1+getFilteredVocab(true).length)%getFilteredVocab(true).length; render();"><- ก่อนหน้า</button>
+            <div>
+              <span class="hz-font" style="font-size:28px;font-weight:800">${renderColoredHanzi(w.hz, S.colorChars)}</span>
+              <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(w.py)}</span>
+            </div>
+            <button class="btn sm" onclick="strokeWordIdx=(strokeWordIdx+1)%getFilteredVocab(true).length; render();">ถัดไป -></button>
+          </div>
+          <div class="muted" style="margin-bottom:10px">${escapeHtml(getMeaning(w))}</div>
+
+          <canvas id="strokeCanvas" width="280" height="280" style="max-width:100%;border-radius:16px;border:2px solid var(--border-strong);touch-action:none"></canvas>
+
+          <div class="row" style="justify-content:center;margin-top:12px">
+            <button class="btn" onclick="speakZh('${escapeHtml(w.hz)}')">🔊 ฟังเสียง</button>
+            <button class="btn" onclick="initStrokeCanvas()">🗑️ ล้างกระดาน</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function initStrokeCanvas() {
+      const cv = document.getElementById('strokeCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      // Draw Tianzige guide lines
+      ctx.strokeStyle = 'rgba(249, 107, 82, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(cv.width / 2, 0); ctx.lineTo(cv.width / 2, cv.height);
+      ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2);
+      ctx.moveTo(0, 0); ctx.lineTo(cv.width, cv.height);
+      ctx.moveTo(cv.width, 0); ctx.lineTo(0, cv.height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      let drawing = false;
+      ctx.strokeStyle = S.theme === 'light' ? '#0f172a' : '#f8fafc';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      function getPos(e) {
+        const r = cv.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (cv.width / r.width),
+          y: (e.clientY - r.top) * (cv.height / r.height)
+        };
+      }
+      cv.onpointerdown = (e) => {
+        cv.setPointerCapture(e.pointerId);
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      cv.onpointermove = (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      cv.onpointerup = () => { drawing = false; };
+    }
+
+    /* --- 11.8 Character Decomposition (แตกศัพท์ & หมวดนำ) --- */
+    let decompSearch = '';
+    function renderDecompTool() {
+      const q = decompSearch.trim();
+      const base = getFilteredVocab(true);
+      const list = q
+        ? base.filter(w => w.hz.includes(q) || (w.rad && w.rad.includes(q)) || normalizePinyin(w.py).includes(normalizePinyin(q)))
+        : base.slice(0, 40);
+
+      return `
+        ${levelSelectorHtml()}
+        <div class="card">
+          <input type="text" style="width:100%" placeholder="ค้นหาตัวอักษรหรือหมวดนำ (เช่น 电, 心, 讠, 氵)..."
+            value="${escapeHtml(decompSearch)}" oninput="decompSearch=this.value; render();" />
+        </div>
+        ${list.map(w => `
+          <div class="card" style="padding:12px 14px;margin-bottom:8px">
+            <div class="between">
+              <div>
+                <span class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(w.hz, S.colorChars)}</span>
+                <span style="color:var(--accent);font-weight:700;margin-left:8px">${escapeHtml(w.py)}</span>
+              </div>
+              ${w.rad ? `<span class="lv-chip">หมวดนำ: <b class="hz-font">${escapeHtml(w.rad)}</b></span>` : ''}
+            </div>
+            <div style="font-size:14px;margin-top:4px">${escapeHtml(getMeaning(w))}</div>
+            <div class="row" style="margin-top:8px">
+              ${Array.from(w.hz).filter(c => /[\u4e00-\u9fff]/.test(c)).map(c => {
+                const cw = CHAR_DICT.get(c);
+                return `<span style="background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:3px 8px;font-size:13px">
+                  <b class="hz-font" style="color:${colorForChar(c)}">${c}</b>: ${cw ? escapeHtml(cw.py + ' · ' + getMeaning(cw)) : 'อักษรประกอบ'}
+                </span>`;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    /* --- 11.9 Settings & Backup --- */
+    function renderBackupTool() {
+      return `
+        <div class="card">
+          <strong style="font-size:17px">⚙️ ตั้งค่าการแสดงผลและเป้าหมาย</strong>
+          <div class="between" style="margin-top:12px">
+            <span>โหมดสีหน้าจอ (Theme)</span>
+            <button class="btn sm" onclick="toggleTheme()">${S.theme === 'dark' ? '🌙 Dark Mode' : '☀️ Light Mode'}</button>
+          </div>
+          <div class="between" style="margin-top:12px">
+            <span>แยกสีตามตัวอักษรจีนแต่ละตัว</span>
+            <button class="btn sm" onclick="toggleColorChars()">${S.colorChars ? '🎨 เปิดอยู่' : 'ปิดอยู่'}</button>
+          </div>
+          <div class="between" style="margin-top:12px">
+            <span>เป้าหมายทวนศัพท์ต่อวัน</span>
+            <select onchange="S.goal=Number(this.value); saveState(true); render();">
+              ${[20, 30, 50, 80, 100].map(g => `<option value="${g}" ${S.goal===g?'selected':''}>${g} คำ/วัน</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:17px">📦 สถานะคลังศัพท์ (vocab-data.js)</strong>
+          <p class="muted" style="margin:6px 0">
+            ${HAS_VOCAB_FILE
+              ? `🟢 โหลดคลังศัพท์จากไฟล์ <code>vocab-data.js</code> สำเร็จทั้งหมด <b>${VOCAB.length}</b> คำ`
+              : `🟡 ยังไม่พบไฟล์ <code>vocab-data.js</code> ในโฟลเดอร์เดียวกัน (กำลังแสดงชุดคำสำรอง ${VOCAB.length} คำ) — นำไฟล์ <code>vocab-data.js</code> มาวางคู่กับ <code>index.html</code> บน GitHub เพื่อโหลดครบทุกคำทันที`}
+          </p>
+        </div>
+
+        <div class="card">
+          <strong style="font-size:17px">💾 สำรอง / กู้คืนความคืบหน้า (JSON)</strong>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" onclick="exportProgressJson()">⬇️ Export ไฟล์สำรอง</button>
+            <label class="btn" style="cursor:pointer">
+              ⬆️ Import ไฟล์สำรอง
+              <input type="file" accept=".json" style="display:none" onchange="importProgressJson(event)" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTheme() {
+      S.theme = S.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('light', S.theme === 'light');
+      saveState(false);
+      render();
+    }
+
+    function exportProgressJson() {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hsk-progress-${TODAY_STR}.json`;
+      a.click();
+    }
+
+    function importProgressJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          S = mergeState(S, data);
+          saveState(true);
+          showToast('✅ นำเข้าข้อมูลความคืบหน้าเรียบร้อย');
+          render();
+        } catch (e) {
+          showToast('❌ ไฟล์ JSON ไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =====================================================================
+       12. MAIN RENDER LOOP & INIT
+       ===================================================================== */
+    function render() {
+      document.getElementById('streakNum').textContent = calcStreak();
+      const badge = document.getElementById('vocabSourceBadge');
+      if (badge) {
+        badge.textContent = HAS_VOCAB_FILE
+          ? `2.0 + 3.0 · โหลดแล้ว ${VOCAB.length} คำ`
+          : `2.0 + 3.0 · โหมดสำรอง (${VOCAB.length} คำ)`;
+      }
+
+      const main = document.getElementById('appMain');
+      if (currentTab === 'home') main.innerHTML = renderHome();
+      else if (currentTab === 'flashcard') main.innerHTML = renderFlashcard();
+      else if (currentTab === 'grid') main.innerHTML = renderGridTab();
+      else if (currentTab === 'network') {
+        main.innerHTML = renderNetworkTab();
+        if (wnMode === 'graph') requestAnimationFrame(startWnPhysics);
+      } else if (currentTab === 'more') {
+        main.innerHTML = renderMoreTab();
+        if (currentMoreTool === 'stroke') requestAnimationFrame(initStrokeCanvas);
+      }
+    }
+
+    // Boot
+    initCloud();
+    render();
+  </script>
+</body>
+</html>
