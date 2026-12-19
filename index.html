@@ -1486,6 +1486,7 @@
       fcFlipped = false;
       picRound = null;
       pmBoard = null;
+      ctxBoard = null;
       render();
     }
 
@@ -3224,7 +3225,114 @@
       { hz: "海洋", wiki: "Ocean", emoji: "🌊", hint: "มหาสมุทร" },
       { hz: "火箭", wiki: "Rocket", emoji: "🚀", hint: "จรวด" },
       { hz: "蚂蚁", wiki: "Ant", emoji: "🐜", hint: "มด" },
-      { hz: "馒头", wiki: "Mantou", emoji: "🥟", hint: "หมั่นโถว" }
+      { hz: "馒头", wiki: "Mantou", emoji: "🥟", hint: "หมั่นโถว" },
+      { hz: "吃", wiki: "Eating", emoji: "🍽️", hint: "กิน / รับประทาน" },
+      { hz: "喝", wiki: "Drinking", emoji: "🥤", hint: "ดื่ม" },
+      { hz: "睡觉", wiki: "Sleep", emoji: "😴", hint: "นอนหลับ" },
+      { hz: "跑步", wiki: "Running", emoji: "🏃", hint: "วิ่ง" },
+      { hz: "游泳", wiki: "Swimming", emoji: "🏊", hint: "ว่ายน้ำ" },
+      { hz: "唱歌", wiki: "Singing", emoji: "🎤", hint: "ร้องเพลง" },
+      { hz: "跳舞", wiki: "Dance", emoji: "💃", hint: "เต้นรำ" },
+      { hz: "打电话", wiki: "Telephone_call", emoji: "📞", hint: "โทรศัพท์" },
+      { hz: "写", wiki: "Writing", emoji: "✍️", hint: "เขียน" },
+      { hz: "读", wiki: "Reading", emoji: "📖", hint: "อ่าน" },
+      { hz: "笑", wiki: "Laughter", emoji: "😄", hint: "หัวเราะ / ยิ้ม" },
+      { hz: "哭", wiki: "Crying", emoji: "😢", hint: "ร้องไห้" },
+      { hz: "爬山", wiki: "Mountaineering", emoji: "🧗", hint: "ปีนเขา" },
+      { hz: "洗澡", wiki: "Shower", emoji: "🚿", hint: "อาบน้ำ" },
+      { hz: "散步", wiki: "Walking", emoji: "🚶", hint: "เดินเล่น" },
+      { hz: "购物", wiki: "Shopping", emoji: "🛍️", hint: "ช้อปปิ้ง / ซื้อของ" },
+      { hz: "理发", wiki: "Haircut", emoji: "💇", hint: "ตัดผม" },
+      { hz: "打针", wiki: "Injection_(medicine)", emoji: "💉", hint: "ฉีดยา" },
+      { hz: "抽烟", wiki: "Smoking", emoji: "🚬", hint: "สูบบุหรี่" },
+      { hz: "握手", wiki: "Handshake", emoji: "🤝", hint: "จับมือ" },
+      { hz: "鼓掌", wiki: "Applause", emoji: "👏", hint: "ปรบมือ" },
+      { hz: "拥抱", wiki: "Hug", emoji: "🫂", hint: "กอด" },
+      { hz: "微笑", wiki: "Smile", emoji: "🙂", hint: "ยิ้ม" },
+      { hz: "划船", wiki: "Rowing", emoji: "🚣", hint: "พายเรือ" },
+      { hz: "滑冰", wiki: "Ice_skating", emoji: "⛸️", hint: "เล่นสเก็ตน้ำแข็ง" },
+      { hz: "做饭", wiki: "Cooking", emoji: "🍳", hint: "ทำอาหาร" },
+      { hz: "骑", wiki: "Cycling", emoji: "🚴", hint: "ขี่ (จักรยาน/ม้า)" },
+      { hz: "踢", wiki: "Association_football", emoji: "⚽", hint: "เตะ (ฟุตบอล)" },
+      { hz: "打篮球", wiki: "Basketball", emoji: "🏀", hint: "เล่นบาสเกตบอล" },
+      { hz: "排球", wiki: "Volleyball", emoji: "🏐", hint: "วอลเลย์บอล" },
+      { hz: "旅游", wiki: "Tourism", emoji: "🧳", hint: "ท่องเที่ยว" },
+      { hz: "结婚", wiki: "Wedding", emoji: "💍", hint: "แต่งงาน" },
+      { hz: "工作", wiki: "Office", emoji: "💼", hint: "ทำงาน" },
+      { hz: "学习", wiki: "Studying", emoji: "📚", hint: "เรียน / ศึกษา" },
+      { hz: "打扫", wiki: "Cleaning", emoji: "🧹", hint: "ทำความสะอาด" },
+      { hz: "敲", wiki: "Door", emoji: "🚪", hint: "เคาะประตู" },
+      { hz: "扔", wiki: "Waste_container", emoji: "🗑️", hint: "โยน / ทิ้ง" },
+      { hz: "推", wiki: "Push", emoji: "👐", hint: "ผลัก" },
+      { hz: "拉", wiki: "Pull", emoji: "🪢", hint: "ดึง / ลาก" },
+      { hz: "举", wiki: "Weightlifting", emoji: "🏋️", hint: "ยก / ชู" },
+      { hz: "按摩", wiki: "Massage", emoji: "💆", hint: "นวด" },
+      { hz: "干杯", wiki: "Toast_(honor)", emoji: "🥂", hint: "ชนแก้ว" },
+      { hz: "发烧", wiki: "Fever", emoji: "🤒", hint: "มีไข้ / ตัวร้อน" },
+      { hz: "咳嗽", wiki: "Cough", emoji: "😷", hint: "ไอ" },
+      { hz: "下雨", wiki: "Rain", emoji: "🌧️", hint: "ฝนตก" },
+      { hz: "公共汽车", wiki: "Bus", emoji: "🚌", hint: "รถเมล์ / รถประจำทาง" },
+      { hz: "饭馆", wiki: "Restaurant", emoji: "🍜", hint: "ร้านอาหาร" },
+      { hz: "超市", wiki: "Supermarket", emoji: "🛒", hint: "ซูเปอร์มาร์เก็ต" },
+      { hz: "教室", wiki: "Classroom", emoji: "🏫", hint: "ห้องเรียน" },
+      { hz: "厨房", wiki: "Kitchen", emoji: "🍳", hint: "ห้องครัว" },
+      { hz: "卧室", wiki: "Bedroom", emoji: "🛏️", hint: "ห้องนอน" },
+      { hz: "阳台", wiki: "Balcony", emoji: "🌇", hint: "ระเบียง" },
+      { hz: "博物馆", wiki: "Museum", emoji: "🏛️", hint: "พิพิธภัณฑ์" },
+      { hz: "幼儿园", wiki: "Kindergarten", emoji: "🧸", hint: "โรงเรียนอนุบาล" },
+      { hz: "大使馆", wiki: "Embassy", emoji: "🏛️", hint: "สถานทูต" },
+      { hz: "加油站", wiki: "Filling_station", emoji: "⛽", hint: "ปั๊มน้ำมัน" },
+      { hz: "救护车", wiki: "Ambulance", emoji: "🚑", hint: "รถพยาบาล" },
+      { hz: "卡车", wiki: "Truck", emoji: "🚚", hint: "รถบรรทุก" },
+      { hz: "烤鸭", wiki: "Peking_duck", emoji: "🍗", hint: "เป็ดย่าง" },
+      { hz: "豆腐", wiki: "Tofu", emoji: "🧈", hint: "เต้าหู้" },
+      { hz: "饼干", wiki: "Biscuit", emoji: "🍪", hint: "คุกกี้ / บิสกิต" },
+      { hz: "果汁", wiki: "Juice", emoji: "🧃", hint: "น้ำผลไม้" },
+      { hz: "海鲜", wiki: "Seafood", emoji: "🦞", hint: "อาหารทะเล" },
+      { hz: "蔬菜", wiki: "Vegetable", emoji: "🥦", hint: "ผัก" },
+      { hz: "梨", wiki: "Pear", emoji: "🍐", hint: "ลูกแพร์" },
+      { hz: "桃", wiki: "Peach", emoji: "🍑", hint: "ลูกพีช" },
+      { hz: "肥皂", wiki: "Soap", emoji: "🧼", hint: "สบู่" },
+      { hz: "枕头", wiki: "Pillow", emoji: "🛏️", hint: "หมอน" },
+      { hz: "被子", wiki: "Quilt", emoji: "🛌", hint: "ผ้าห่ม" },
+      { hz: "窗帘", wiki: "Curtain", emoji: "🪟", hint: "ผ้าม่าน" },
+      { hz: "围巾", wiki: "Scarf", emoji: "🧣", hint: "ผ้าพันคอ" },
+      { hz: "手套", wiki: "Glove", emoji: "🧤", hint: "ถุงมือ" },
+      { hz: "裙子", wiki: "Skirt", emoji: "👗", hint: "กระโปรง" },
+      { hz: "衬衫", wiki: "Shirt", emoji: "👔", hint: "เสื้อเชิ้ต" },
+      { hz: "裤子", wiki: "Trousers", emoji: "👖", hint: "กางเกง" },
+      { hz: "牛仔裤", wiki: "Jeans", emoji: "👖", hint: "กางเกงยีนส์" },
+      { hz: "灯", wiki: "Lamp", emoji: "💡", hint: "โคมไฟ / หลอดไฟ" },
+      { hz: "钟", wiki: "Clock", emoji: "🕰️", hint: "นาฬิกาแขวน" },
+      { hz: "锅", wiki: "Cookware_and_bakeware", emoji: "🍳", hint: "หม้อ / กระทะ" },
+      { hz: "刀", wiki: "Knife", emoji: "🔪", hint: "มีด" },
+      { hz: "叉子", wiki: "Fork", emoji: "🍴", hint: "ส้อม" },
+      { hz: "瓶子", wiki: "Bottle", emoji: "🍼", hint: "ขวด" },
+      { hz: "杯子", wiki: "Cup", emoji: "☕", hint: "แก้วน้ำ" },
+      { hz: "盒子", wiki: "Box", emoji: "📦", hint: "กล่อง" },
+      { hz: "锁", wiki: "Padlock", emoji: "🔒", hint: "แม่กุญแจ" },
+      { hz: "蜡烛", wiki: "Candle", emoji: "🕯️", hint: "เทียน" },
+      { hz: "火柴", wiki: "Match", emoji: "🔥", hint: "ไม้ขีดไฟ" },
+      { hz: "日历", wiki: "Calendar", emoji: "📅", hint: "ปฏิทิน" },
+      { hz: "报纸", wiki: "Newspaper", emoji: "📰", hint: "หนังสือพิมพ์" },
+      { hz: "杂志", wiki: "Magazine", emoji: "🗞️", hint: "นิตยสาร" },
+      { hz: "词典", wiki: "Dictionary", emoji: "📕", hint: "พจนานุกรม" },
+      { hz: "信封", wiki: "Envelope", emoji: "✉️", hint: "ซองจดหมาย" },
+      { hz: "地球", wiki: "Earth", emoji: "🌍", hint: "โลก" },
+      { hz: "闪电", wiki: "Lightning", emoji: "⚡", hint: "ฟ้าแลบ / สายฟ้า" },
+      { hz: "森林", wiki: "Forest", emoji: "🌲", hint: "ป่าไม้" },
+      { hz: "岛", wiki: "Island", emoji: "🏝️", hint: "เกาะ" },
+      { hz: "地震", wiki: "Earthquake", emoji: "🌋", hint: "แผ่นดินไหว" },
+      { hz: "蛇", wiki: "Snake", emoji: "🐍", hint: "งู" },
+      { hz: "龙", wiki: "Chinese_dragon", emoji: "🐉", hint: "มังกร" },
+      { hz: "警察", wiki: "Police_officer", emoji: "👮", hint: "ตำรวจ" },
+      { hz: "护士", wiki: "Nursing", emoji: "👩‍⚕️", hint: "พยาบาล" },
+      { hz: "律师", wiki: "Lawyer", emoji: "⚖️", hint: "ทนายความ" },
+      { hz: "司机", wiki: "Driver", emoji: "🚕", hint: "คนขับรถ" },
+      { hz: "导游", wiki: "Tour_guide", emoji: "🚩", hint: "ไกด์นำเที่ยว" },
+      { hz: "演员", wiki: "Actor", emoji: "🎭", hint: "นักแสดง" },
+      { hz: "王子", wiki: "Prince", emoji: "🤴", hint: "เจ้าชาย" },
+      { hz: "公主", wiki: "Princess", emoji: "👸", hint: "เจ้าหญิง" }
     ];
 
     const PIC_CACHE_KEY = 'hsk_pic_cache_v1';
@@ -3270,33 +3378,17 @@
 
     function getAvailablePicItems() {
       const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
-      const targetPool = S.lv ? h30Pool.filter(w => (w.l30 || w.level) === S.lv) : h30Pool;
-      const usePool = targetPool.length >= 4 ? targetPool : h30Pool;
-
-      const items = [];
-      for (const w of usePool) {
-        const key = normH(w.hz);
-        const preset = PIC_BANK_MAP.get(key);
-        if (preset) {
-          items.push({ ...preset, word: w });
-        } else {
-          const wiki = deriveWikiTitle(w);
-          const hint = getMeaning(w);
-          if (wiki || (hint && hint !== '—')) {
-            items.push({
-              hz: w.hz,
-              wiki,
-              emoji: '🃏',
-              hint: hint !== '—' ? hint : (w.en || 'คำศัพท์ HSK 3.0'),
-              word: w
-            });
-          }
-        }
-      }
-      return items.length >= 4 ? items : PIC_BANK.map(item => {
-        const w = WORD_DICT.get(item.hz);
+      // Use curated PIC_BANK (concrete nouns with real photos + specific emoji fallback) so no blank 🃏 joker cards appear
+      const allCurated = PIC_BANK.map(item => {
+        const w = h30Pool.find(x => normH(x.hz) === item.hz) || WORD_DICT.get(item.hz);
         return w ? { ...item, word: w } : null;
       }).filter(Boolean);
+
+      if (S.lv) {
+        const lvItems = allCurated.filter(x => (x.word.l30 || x.word.level) === S.lv);
+        if (lvItems.length >= 4) return lvItems;
+      }
+      return allCurated;
     }
 
     function openImgZoom(title, url, emoji) {
@@ -3352,13 +3444,175 @@
       };
     }
 
+    // Mode C: Context & Meaning Match (ALL 5,135 HSK 3.0 words — verbs, adjectives, abstract words!)
+    let ctxBoard = null;
+    function buildContextMatchBoard() {
+      const pool = getFilteredVocab(false).filter(w => {
+        const m = getMeaning(w);
+        return (w.ex && w.ex.includes(w.hz)) || (m && m !== '—');
+      });
+      const usePool = pool.length >= 4 ? pool : getFilteredVocab(false);
+      const picked = [...usePool].sort(() => Math.random() - 0.5).slice(0, 4);
+      ctxBoard = {
+        leftClues: [...picked].sort(() => Math.random() - 0.5),
+        rightWords: [...picked].sort(() => Math.random() - 0.5),
+        matchedSet: new Set(),
+        selClueHz: null,
+        selWordHz: null,
+        wrongPair: null,
+        lastMatched: null
+      };
+    }
+
+    function selectCtxClue(hz) {
+      if (!ctxBoard || ctxBoard.matchedSet.has(hz)) return;
+      ctxBoard.selClueHz = (ctxBoard.selClueHz === hz) ? null : hz;
+      ctxBoard.wrongPair = null;
+      checkCtxPair();
+    }
+
+    function selectCtxWord(hz) {
+      if (!ctxBoard || ctxBoard.matchedSet.has(hz)) return;
+      ctxBoard.selWordHz = (ctxBoard.selWordHz === hz) ? null : hz;
+      ctxBoard.wrongPair = null;
+      checkCtxPair();
+    }
+
+    function checkCtxPair() {
+      if (!ctxBoard.selClueHz || !ctxBoard.selWordHz) {
+        render();
+        return;
+      }
+      const clueHz = ctxBoard.selClueHz;
+      const wordHz = ctxBoard.selWordHz;
+      const w = ctxBoard.leftClues.find(x => x.hz === clueHz);
+
+      if (clueHz === wordHz && w) {
+        ctxBoard.matchedSet.add(clueHz);
+        ctxBoard.lastMatched = w;
+        ctxBoard.selClueHz = null;
+        ctxBoard.selWordHz = null;
+        picScore += 1;
+        picStreak += 1;
+        const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+        S.stat[w.i] = [prev[0] + 1, prev[1]];
+        saveState(true);
+        speakZh(w.hz);
+        showToast(`✅ จับคู่ถูก: ${w.hz} (${w.py})`);
+        render();
+      } else {
+        picStreak = 0;
+        ctxBoard.wrongPair = { clue: clueHz, word: wordHz };
+        ctxBoard.selClueHz = null;
+        ctxBoard.selWordHz = null;
+        if (w) {
+          const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+          S.stat[w.i] = [prev[0], prev[1] + 1];
+          saveState(false);
+        }
+        showToast('❌ ยังไม่ตรงคู่ ลองใหม่อีกครั้ง');
+        render();
+        setTimeout(() => {
+          if (ctxBoard) {
+            ctxBoard.wrongPair = null;
+            if (currentTab === 'more' && currentMoreTool === 'picmatch') render();
+          }
+        }, 420);
+      }
+    }
+
     function renderPictureMatchTool() {
       const modeTabs = `
         <div class="row" style="margin-bottom:10px">
-          <button class="btn sm ${picSubMode==='pairs'?'primary':''}" onclick="picSubMode='pairs'; if(!pmBoard)buildMatchPairsBoard(); render();">🧩 จับคู่รูปกับศัพท์ (4 คู่)</button>
+          <button class="btn sm ${picSubMode==='pairs'?'primary':''}" onclick="picSubMode='pairs'; if(!pmBoard)buildMatchPairsBoard(); render();">🖼️ จับคู่รูปภาพ</button>
+          <button class="btn sm ${picSubMode==='context'?'primary':''}" onclick="picSubMode='context'; if(!ctxBoard)buildContextMatchBoard(); render();">💬 จับคู่บริบท/คำแปล (ทุกคำ)</button>
           <button class="btn sm ${picSubMode==='quiz'?'primary':''}" onclick="picSubMode='quiz'; if(!picRound)buildPictureRound(); render();">🎯 ทายคำจากรูป</button>
         </div>
       `;
+
+      if (picSubMode === 'context') {
+        if (!ctxBoard) buildContextMatchBoard();
+        const allDone = ctxBoard.matchedSet.size === ctxBoard.leftClues.length;
+
+        return `
+          ${levelSelectorHtml()}
+          <div class="card">
+            <div class="between" style="margin-bottom:8px">
+              <strong style="font-size:16px">💬 จับคู่บริบท & คำแปล (ครบทุกคำ HSK 3.0)</strong>
+              <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
+            </div>
+            ${modeTabs}
+            <div class="muted" style="font-size:12.5px">
+              👆 แตะ <b>คำแปล / ประโยคเว้นช่องว่างฝั่งซ้าย</b> แล้วแตะ <b>คำศัพท์จีนฝั่งขวา</b> (จับคู่ได้ ${ctxBoard.matchedSet.size}/${ctxBoard.leftClues.length})
+            </div>
+
+            <div class="pm-board">
+              <div class="pm-col">
+                ${ctxBoard.leftClues.map(w => {
+                  const hz = w.hz;
+                  const isMatched = ctxBoard.matchedSet.has(hz);
+                  const isSel = ctxBoard.selClueHz === hz;
+                  const isWrong = ctxBoard.wrongPair && ctxBoard.wrongPair.clue === hz;
+                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
+                  const hasBlank = w.ex && w.ex.includes(w.hz);
+                  const blankEx = hasBlank ? w.ex.replaceAll(w.hz, ' ____ ') : '';
+                  const meaning = getMeaning(w);
+                  return `
+                    <button class="${cls}" style="min-height:110px;padding:10px" ${isMatched ? 'disabled' : ''} onclick="selectCtxClue('${escapeHtml(hz)}')">
+                      ${hasBlank ? `
+                        <div class="hz-font" style="font-size:14.5px;font-weight:700;line-height:1.45">${escapeHtml(blankEx)}</div>
+                        ${meaning !== '—' ? `<div class="muted" style="font-size:11.5px;margin-top:4px">${escapeHtml(meaning)}</div>` : ''}
+                      ` : `
+                        <div style="font-size:15px;font-weight:700;line-height:1.35">${escapeHtml(meaning !== '—' ? meaning : (w.en || w.py))}</div>
+                        ${w.pos30 ? `<span class="h30-tag" style="margin-top:5px">${escapeHtml(w.pos30)}</span>` : ''}
+                      `}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="pm-col">
+                ${ctxBoard.rightWords.map(w => {
+                  const hz = w.hz;
+                  const isMatched = ctxBoard.matchedSet.has(hz);
+                  const isSel = ctxBoard.selWordHz === hz;
+                  const isWrong = ctxBoard.wrongPair && ctxBoard.wrongPair.word === hz;
+                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
+                  return `
+                    <button class="${cls}" style="min-height:110px" ${isMatched ? 'disabled' : ''} onclick="selectCtxWord('${escapeHtml(hz)}')">
+                      <div class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(hz, S.colorChars)}</div>
+                      ${isMatched
+                        ? `<div style="font-size:12px;color:var(--accent);font-weight:700">${escapeHtml(w.py)}</div>`
+                        : `<div class="muted" style="font-size:11.5px;margin-top:2px">HSK 3.0 · L${w.l30 || w.level}</div>`
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${ctxBoard.lastMatched ? `
+              <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0;padding:10px 12px">
+                <div class="between">
+                  <div>
+                    <span class="hz-font" style="font-weight:800;font-size:18px">${escapeHtml(ctxBoard.lastMatched.hz)}</span>
+                    <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(ctxBoard.lastMatched.py)}</span>
+                    <span class="muted" style="margin-left:6px">— ${escapeHtml(getMeaning(ctxBoard.lastMatched))}</span>
+                  </div>
+                  <button class="btn sm" onclick="speakZh('${escapeHtml(ctxBoard.lastMatched.hz)}')">🔊</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${allDone ? `
+              <div style="text-align:center;margin-top:14px">
+                <div style="font-weight:800;color:var(--ok);margin-bottom:8px">🎉 จับคู่ครบทั้ง 4 คู่แล้ว!</div>
+                <button class="btn primary" onclick="buildContextMatchBoard(); render();">เล่นชุดถัดไป -></button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
 
       if (picSubMode === 'pairs') {
         if (!pmBoard) buildMatchPairsBoard();
