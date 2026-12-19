@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ฝึกภาษาจีน HSK 1–6 · 2.0 + 3.0</title>
+  <title>ฝึกภาษาจีน HSK 1–6 · อิงเกณฑ์ HSK 3.0</title>
   <meta name="theme-color" content="#0b0e14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="HSK 1-6" />
@@ -645,6 +645,135 @@
       padding: 8px 12px;
     }
     textarea { width: 100%; resize: vertical; }
+    .pic-card {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .pic-scene {
+      width: min(260px, 100%);
+      height: 190px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: #0d111a;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 64px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
+    }
+    .pic-scene img, .pm-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .pic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .pic-opt {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--tx);
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .pic-opt:active { transform: scale(0.97); }
+    .pic-opt.correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .pic-opt.wrong {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    /* Match Pairs Board */
+    .pm-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pm-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pm-tile {
+      min-height: 136px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--tx);
+      text-align: center;
+      position: relative;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .pm-tile:active { transform: scale(0.97); }
+    .pm-tile.selected {
+      border-color: var(--info);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    .pm-tile.matched {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      opacity: 0.82;
+      cursor: default;
+    }
+    .pm-tile.wrong-flash {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      animation: pmShake 0.28s ease;
+    }
+    .pm-thumb {
+      width: 100%;
+      height: 120px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      background: #0d111a;
+    }
+    @keyframes pmShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .pm-zoom-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(11,14,20,0.78);
+      color: #fff;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .tz-cell { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   </style>
 </head>
 <body>
@@ -712,10 +841,26 @@
     </div>
   </div>
 
+  <!-- Image Zoom Lightbox -->
+  <div id="imgZoomModal" class="modal-backdrop" onclick="closeImgZoom()">
+    <div class="modal-box" style="max-width:520px;text-align:center;padding:14px" onclick="event.stopPropagation()">
+      <div class="between" style="margin-bottom:8px">
+        <strong id="imgZoomTitle">ดูรูปขนาดใหญ่</strong>
+        <button class="btn sm" onclick="closeImgZoom()">✕</button>
+      </div>
+      <div id="imgZoomBody" style="background:#0d111a;border-radius:14px;overflow:hidden;min-height:240px;display:grid;place-items:center"></div>
+    </div>
+  </div>
+
+  <!-- Grid Word Long-Press Detail Modal -->
+  <div id="wordDetailModal" class="modal-backdrop" onclick="if(event.target===this)closeWordDetailModal()">
+    <div class="modal-box" id="wordDetailBody"></div>
+  </div>
+
   <!-- External Config, Supabase SDK & Vocabulary Data -->
   <script src="./supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./vocab-data.js?v=2"></script>
+  <script src="./vocab-data.js?v=3"></script>
 
   <script>
     /* =====================================================================
@@ -798,14 +943,20 @@
       const words = baseD.map((a, i) => {
         const q = h30Map[normH(a[1])];
         const lv2 = Math.min(6, Math.max(1, Number(a[0]) || 1));
-        const lv3 = q ? Math.min(6, Math.max(1, Number(q[1]) || lv2)) : null;
+        // a[5] in D is the official HSK 3.0 level (1..6 = HSK 3.0 L1-L6, 7 = L7-9, 0 = not in 3.0)
+        const dLv3 = Number(a[5]) || 0;
+        const qLv3 = q ? (Number(q[1]) || 0) : 0;
+        const rawLv3 = qLv3 || dLv3;
+        const isH30 = rawLv3 >= 1 && rawLv3 <= 6;
+        const lv3 = isH30 ? rawLv3 : null;
         return {
           i,
           idx: i,
           level: lv3 || lv2,
           l2: lv2,
           l30: lv3,
-          h30: Boolean(q),
+          h30: isH30,
+          isNew30: Boolean(q),
           hz: String(a[1] || '').trim(),
           py: String(a[2] || '').trim(),
           th: String(a[3] || '').trim(),
@@ -831,6 +982,81 @@
         }
       }
     });
+
+    
+    /* =====================================================================
+       2B. NEW HSK 3.0 PRIORITY SCORE ENGINE (Deduplicated + HSK 3.0 Focus)
+       ===================================================================== */
+    // Deduplicate across all loaded words, preferring HSK 3.0 metadata when a word appears in both 2.0 and 3.0
+    const UNIQUE_WORDS = (() => {
+      const byKey = new Map();
+      for (const w of VOCAB) {
+        const key = normH(w.hz);
+        if (!key) continue;
+        const existing = byKey.get(key);
+        if (!existing || (!existing.h30 && w.h30)) {
+          byKey.set(key, w);
+        }
+      }
+      return Array.from(byKey.values());
+    })();
+
+    const H30_OFFICIAL_WORDS = (() => {
+      const seen = new Set();
+      const list = [];
+      for (const w of VOCAB) {
+        if (!w.h30) continue;
+        const key = normH(w.hz);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        list.push(w);
+      }
+      return list;
+    })();
+
+    const UNIQUE_HZ_SET = new Set(UNIQUE_WORDS.map(w => normH(w.hz)));
+
+    function isWordMasteredNew(w) {
+      if (!w) return false;
+      if (isKnown(w)) return true;
+      const stArr = S.stat && (S.stat[w.i] ?? S.stat[w.hz]);
+      if (Array.isArray(stArr)) {
+        const ok = Number(stArr[0]) || 0;
+        const no = Number(stArr[1]) || 0;
+        return ok >= 2 && ok > no;
+      }
+      return (Number(stArr) || 0) >= 3;
+    }
+
+    function getUniqueScoreSummary(levelFilter = 0) {
+      // Score against HSK 3.0 target pool (with fallback to UNIQUE_WORDS if H30NEW not present)
+      const base30 = H30_OFFICIAL_WORDS.length > 0 ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const targetPool = levelFilter
+        ? base30.filter(w => (w.l30 || w.level) === levelFilter)
+        : base30;
+
+      const total30 = targetPool.length;
+      const knownOnly = targetPool.filter(w => isKnown(w)).length;
+      const mastered30 = targetPool.filter(w => isWordMasteredNew(w)).length;
+      const pct30 = total30 ? ((mastered30 / total30) * 100).toFixed(1) : '0.0';
+
+      // Also track all deduplicated words (2.0 + 3.0 merged) for comparison
+      const allPool = levelFilter
+        ? UNIQUE_WORDS.filter(w => (w.l30 || w.level) === levelFilter)
+        : UNIQUE_WORDS;
+      const allMastered = allPool.filter(w => isWordMasteredNew(w)).length;
+
+      return {
+        totalUnique: total30,
+        knownOnly,
+        masteredTotal: mastered30,
+        pct: pct30,
+        allUniqueTotal: allPool.length,
+        allMastered,
+        h30TotalCount: H30_OFFICIAL_WORDS.length,
+        rawEntriesCount: VOCAB.length
+      };
+    }
 
     /* =====================================================================
        3. STRICT A-Z PINYIN NORMALIZATION & CHARACTER COLOR CODING
@@ -1258,14 +1484,24 @@
       fcQueue = [];
       fcIndex = 0;
       fcFlipped = false;
+      picRound = null;
+      pmBoard = null;
       render();
     }
 
     function getFilteredVocab(sortedAZ = false) {
-      const base = sortedAZ ? VOCAB_AZ : VOCAB;
-      if (!S.lv) return base;
-      const filtered = base.filter(w => w.level === S.lv);
-      return filtered.length ? filtered : base;
+      const h30Base = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const sourceList = sortedAZ
+        ? [...h30Base].sort((a, b) => {
+            const pa = normalizePinyin(a.py);
+            const pb = normalizePinyin(b.py);
+            if (pa !== pb) return pa.localeCompare(pb, 'en');
+            return a.hz.localeCompare(b.hz, 'zh-Hans-CN');
+          })
+        : h30Base;
+      if (!S.lv) return sourceList;
+      const filtered = sourceList.filter(w => (w.l30 || w.level) === S.lv);
+      return filtered.length ? filtered : sourceList;
     }
 
     function calcStreak() {
@@ -1287,14 +1523,20 @@
     }
 
     function levelSelectorHtml() {
+      const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
       const levels = [0, 1, 2, 3, 4, 5, 6];
       return `
         <div class="chip-scroll" style="margin-bottom:12px">
-          ${levels.map(lv => `
-            <button class="lv-chip ${S.lv === lv ? 'active' : ''}" onclick="setLevel(${lv})">
-              ${lv === 0 ? `ทั้งหมด (${VOCAB.length})` : `HSK ${lv}`}
-            </button>
-          `).join('')}
+          ${levels.map(lv => {
+            const cnt = lv === 0
+              ? h30Pool.length
+              : h30Pool.filter(w => (w.l30 || w.level) === lv).length;
+            return `
+              <button class="lv-chip ${S.lv === lv ? 'active' : ''}" onclick="setLevel(${lv})">
+                ${lv === 0 ? `HSK 3.0 ทั้งหมด (${cnt})` : `3.0 L${lv} (${cnt})`}
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
     }
@@ -1303,12 +1545,14 @@
        7. TAB 1: HOME DASHBOARD
        ===================================================================== */
     function renderHome() {
+      const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
       const pool = getFilteredVocab(false);
-      const totalAll = VOCAB.length;
-      const knownAll = VOCAB.filter(w => isKnown(w)).length;
-      const pctAll = totalAll ? Math.round((knownAll / totalAll) * 100) : 0;
+      const uAll = getUniqueScoreSummary(0);
+      const total30 = uAll.totalUnique;
+      const mastered30 = uAll.masteredTotal;
+      const pct30All = total30 ? Math.round((mastered30 / total30) * 100) : 0;
 
-      const duePool = pool.filter(w => !isKnown(w));
+      const duePool = pool.filter(w => !isWordMasteredNew(w));
       const todayPlayed = S.todayLog?.count || 0;
       const goalPct = Math.min(100, Math.round((todayPlayed / (S.goal || 30)) * 100));
 
@@ -1334,11 +1578,36 @@
                 การ์ดรอทวน${S.lv ? ` (HSK ${S.lv})` : 'ทั้งหมด'}
               </div>
             </div>
-            <button class="hero-btn" onclick="navTo('flashcard')">📖 เริ่มทวนเลย</button>
+            <div class="row" style="justify-content:flex-end">
+              <button class="hero-btn" onclick="navTo('flashcard')">📖 แฟลชการ์ด</button>
+              <button class="hero-btn" onclick="navTo('more','picmatch')">🖼️ จับคู่รูป</button>
+            </div>
           </div>
         </div>
 
-        <!-- Today Flashcard Count + Total Memorized Stats -->
+        <!-- New Unique Score System + Today Flashcard Count -->
+        ${(() => {
+          const uSum = getUniqueScoreSummary(S.lv);
+          return `
+            <div class="card" style="border-color:rgba(34,197,94,0.28);margin-bottom:10px">
+              <div class="between">
+                <div>
+                  <div class="muted" style="font-weight:700;color:var(--ok)">🟠 Score ศัพท์อิงเกณฑ์ HSK 3.0 (ตัดคำซ้ำแล้ว)</div>
+                  <div class="stat-val" style="margin:4px 0">
+                    ${uSum.masteredTotal} <span style="font-size:16px;font-weight:600;color:var(--tx-muted)">/ ${uSum.totalUnique} คำ</span>
+                    <span class="known-badge" style="margin-left:6px;vertical-align:middle">${uSum.pct}%</span>
+                  </div>
+                </div>
+                <button class="btn sm" onclick="navTo('grid')">ดูกราฟละเอียด ›</button>
+              </div>
+              <div class="prog-bar"><i style="width:${Math.min(100, Number(uSum.pct))}%"></i></div>
+              <div class="muted" style="font-size:12px;margin-top:6px">
+                จำได้ในเกณฑ์ HSK 3.0 แล้ว ${uSum.masteredTotal}/${uSum.totalUnique} คำ · รวมคำไม่ซ้ำทุกชุด ${uSum.allMastered}/${uSum.allUniqueTotal} คำ (คลังดิบ ${uSum.rawEntriesCount} รายการ)
+              </div>
+            </div>
+          `;
+        })()}
+
         <div class="stat-grid">
           <div class="stat-box">
             <div class="muted">🎯 วันนี้เล่น Flashcard</div>
@@ -1346,9 +1615,9 @@
             <div class="prog-bar"><i style="width:${goalPct}%;background:var(--accent)"></i></div>
           </div>
           <div class="stat-box">
-            <div class="muted">✅ จำได้แล้วทั้งหมด</div>
-            <div class="stat-val" style="color:var(--ok)">${knownAll} <span style="font-size:14px;font-weight:600;color:var(--tx-muted)">(${pctAll}%)</span></div>
-            <div class="prog-bar"><i style="width:${pctAll}%"></i></div>
+            <div class="muted">🟠 Score รวม HSK 3.0</div>
+            <div class="stat-val" style="color:var(--ok)">${mastered30} <span style="font-size:14px;font-weight:600;color:var(--tx-muted)">/ ${total30} (${pct30All}%)</span></div>
+            <div class="prog-bar"><i style="width:${pct30All}%;background:var(--ok)"></i></div>
           </div>
         </div>
 
@@ -1375,6 +1644,17 @@
           <span class="muted">›</span>
         </div>
 
+        <div class="quick-item" onclick="navTo('more','picmatch')">
+          <div class="row" style="flex-wrap:nowrap">
+            <div class="quick-icon">🖼️</div>
+            <div>
+              <div style="font-weight:700">จับคู่รูปกับศัพท์ (HSK 3.0)</div>
+              <div class="muted">ดูรูปภาพพร้อมคำใบ้ แล้วทายคำศัพท์ภาษาจีน 4 ตัวเลือก</div>
+            </div>
+          </div>
+          <span class="muted">›</span>
+        </div>
+
         <div class="quick-item" onclick="navTo('more')">
           <div class="row" style="flex-wrap:nowrap">
             <div class="quick-icon">✨</div>
@@ -1395,7 +1675,7 @@
     }
 
     /* =====================================================================
-       8. TAB 2: FLASHCARD (with <-, -> and Skip Reminder)
+       8. TAB 2: FLASHCARD (Strictly HSK 3.0 + <-, -> + Skip Reminder)
        ===================================================================== */
     let fcQueue = [];
     let fcIndex = 0;
@@ -1403,9 +1683,16 @@
     let fcGradedThisCard = false;
     let fcSkippedSet = new Set();
 
+    function getH30FlashcardPool() {
+      const base = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      if (!S.lv) return base;
+      const filtered = base.filter(w => (w.l30 || w.level) === S.lv);
+      return filtered.length ? filtered : base;
+    }
+
     function ensureFcQueue() {
       if (fcQueue.length > 0) return;
-      const pool = getFilteredVocab(false);
+      const pool = getH30FlashcardPool();
       const unlearned = pool.filter(w => !isKnown(w));
       const learned = pool.filter(w => isKnown(w));
       fcQueue = [...unlearned, ...learned];
@@ -1417,7 +1704,7 @@
     function renderFlashcard() {
       ensureFcQueue();
       if (!fcQueue.length) {
-        return `<div class="card">ไม่พบคำศัพท์ในระดับที่เลือก</div>`;
+        return `<div class="card">ไม่พบคำศัพท์ HSK 3.0 ในระดับที่เลือก</div>`;
       }
       if (fcIndex >= fcQueue.length) fcIndex = 0;
       if (fcIndex < 0) fcIndex = fcQueue.length - 1;
@@ -1426,12 +1713,13 @@
       const known = isKnown(w);
       const wasSkipped = fcSkippedSet.has(w.i);
       const meaningText = getMeaning(w);
+      const lv30 = w.l30 || w.level;
 
       return `
         ${levelSelectorHtml()}
 
         <div class="between" style="margin-bottom:10px">
-          <span class="muted">ใบที่ <b>${fcIndex + 1}</b> / ${fcQueue.length} · วันนี้เล่น <b>${S.todayLog.count}</b> คำ</span>
+          <span class="muted">HSK 3.0 · ใบที่ <b>${fcIndex + 1}</b> / ${fcQueue.length} · วันนี้เล่น <b>${S.todayLog.count}</b> คำ</span>
           <div class="row">
             ${fcSkippedSet.size ? `<span class="skip-badge">ข้ามแล้ว ${fcSkippedSet.size} คำ</span>` : ''}
             <button class="btn sm" onclick="shuffleFc()">🔀 สลับการ์ด</button>
@@ -1440,8 +1728,8 @@
 
         <div class="fc-stage" onclick="flipFc()">
           <div style="position:absolute;top:14px;left:14px;display:flex;gap:6px;flex-wrap:wrap">
-            <span class="lv-chip active" style="padding:2px 9px;font-size:11.5px">HSK ${w.level}</span>
-            ${w.h30 ? `<span class="h30-tag">3.0</span>` : ''}
+            <span class="lv-chip active" style="padding:2px 9px;font-size:11.5px">HSK 3.0 · L${lv30}</span>
+            ${w.pos30 ? `<span class="h30-tag">${escapeHtml(w.pos30)}</span>` : `<span class="h30-tag">3.0</span>`}
             ${known ? `<span class="known-badge">✓ จำได้แล้ว</span>` : ''}
             ${wasSkipped ? `<span class="skip-badge">เคยกดข้าม</span>` : ''}
           </div>
@@ -1459,9 +1747,9 @@
                 <div class="hz-font" style="font-size:17px">${renderColoredHanzi(w.ex, S.colorChars)}</div>
                 <div class="muted" style="font-size:12px;margin-top:2px">🔊 แตะประโยคเพื่อฟังเสียง</div>
               </div>
-            ` : ''}
+            ` : `<div class="muted" style="font-size:12px;margin-top:10px">ชุดคำ HSK 3.0 · แตะ 🔊 เพื่อฟังเสียงอ่าน</div>`}
           ` : `
-            <div class="muted" style="margin-top:12px">👆 แตะที่การ์ดเพื่อดูพินอินและคำแปล</div>
+            <div class="muted" style="margin-top:12px">👆 แตะที่การ์ดเพื่อดูพินอินและคำแปล (HSK 3.0)</div>
           `}
         </div>
 
@@ -1556,19 +1844,21 @@
     let gridPageLimit = 120;
 
     function renderGridTab() {
-      const totalAll = VOCAB.length;
-      const knownAll = VOCAB.filter(w => isKnown(w)).length;
-      const learningAll = VOCAB.filter(w => !isKnown(w) && getReviewCount(w) > 0).length;
+      const uAll = getUniqueScoreSummary(0);
+      const refPool = H30_OFFICIAL_WORDS.length > 0 ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const totalAll = uAll.totalUnique;
+      const knownAll = uAll.masteredTotal;
+      const learningAll = refPool.filter(w => !isWordMasteredNew(w) && getReviewCount(w) > 0).length;
       const unseenAll = Math.max(0, totalAll - knownAll - learningAll);
-      const pctAll = totalAll ? ((knownAll / totalAll) * 100).toFixed(1) : '0.0';
+      const pctAll = uAll.pct;
 
       const r = 42, c = 2 * Math.PI * r;
       const knownLen = totalAll ? (knownAll / totalAll) * c : 0;
       const learnLen = totalAll ? (learningAll / totalAll) * c : 0;
 
       const levelBars = [1, 2, 3, 4, 5, 6].map(lv => {
-        const list = VOCAB.filter(w => w.level === lv);
-        const k = list.filter(w => isKnown(w)).length;
+        const list = refPool.filter(w => (w.l30 || w.level) === lv);
+        const k = list.filter(w => isWordMasteredNew(w)).length;
         const pct = list.length ? Math.round((k / list.length) * 100) : 0;
         return `
           <div style="margin:7px 0">
@@ -1591,7 +1881,7 @@
       return `
         <div class="card">
           <div class="between" style="margin-bottom:10px">
-            <strong style="font-size:17px">📊 กราฟความก้าวหน้าการจำศัพท์</strong>
+            <div><strong style="font-size:17px">📊 กราฟ Score ศัพท์ (เกณฑ์ HSK 3.0)</strong><div class="muted" style="font-size:12px">นับเฉพาะคำในกรอบ HSK 3.0 ไม่ปนจำนวนคำดิบของ HSK 2.0</div></div>
             <span class="known-badge">${knownAll} / ${totalAll} คำ (${pctAll}%)</span>
           </div>
 
@@ -1625,7 +1915,7 @@
           </div>
         </div>
         <div class="muted" style="margin-bottom:8px;font-size:12.5px">
-          💡 แตะที่ช่องตารางคัดศัพท์ (田字格) เพื่อสลับสถานะ <b>จำได้แล้ว / ยังไม่จำ</b> และฟังเสียงทันที (เรียง A–Z)
+          💡 <b>แตะปกติ:</b> สลับสถานะ จำได้แล้ว / ยังไม่จำ (ไม่มีเสียง) · <b>กดค้าง (หรือคลิกขวา):</b> ดูพินอิน + คำแปล + ตัวอย่างประโยค + ปุ่มฟังเสียง
         </div>
 
         <div class="tz-grid">
@@ -1634,7 +1924,13 @@
             const l = !k && getReviewCount(w) > 0;
             const cls = k ? 'mastered' : (l ? 'learning' : '');
             return `
-              <div class="tz-cell ${cls}" onclick="toggleGridWordByIdx(${w.i})" title="${escapeHtml(w.py)} — ${escapeHtml(getMeaning(w))}">
+              <div class="tz-cell ${cls}"
+                onpointerdown="startTzPress(event, ${w.i})"
+                onpointerup="endTzPress(event, ${w.i})"
+                onpointerleave="cancelTzPress()"
+                onpointercancel="cancelTzPress()"
+                oncontextmenu="event.preventDefault(); openWordDetailModal(${w.i});"
+                title="แตะเพื่อจำได้ · กดค้างหรือคลิกขวาเพื่อดูรายละเอียดและฟังเสียง">
                 <div class="tz-hz hz-font">${renderColoredHanzi(w.hz, S.colorChars)}</div>
                 <div class="tz-py">${escapeHtml(w.py)}</div>
               </div>
@@ -1656,10 +1952,38 @@
       render();
     }
 
+    let tzPressTimer = null;
+    let tzLongPressed = false;
+    let tzStartPos = { x: 0, y: 0 };
+
+    function startTzPress(e, idx) {
+      if (e.button === 2) return;
+      tzLongPressed = false;
+      tzStartPos = { x: e.clientX, y: e.clientY };
+      clearTimeout(tzPressTimer);
+      tzPressTimer = setTimeout(() => {
+        tzLongPressed = true;
+        openWordDetailModal(idx);
+      }, 420);
+    }
+
+    function cancelTzPress() {
+      clearTimeout(tzPressTimer);
+    }
+
+    function endTzPress(e, idx) {
+      if (e.button === 2) return;
+      clearTimeout(tzPressTimer);
+      const moved = Math.hypot(e.clientX - tzStartPos.x, e.clientY - tzStartPos.y);
+      if (!tzLongPressed && moved < 14) {
+        toggleGridWordByIdx(idx);
+      }
+    }
+
     function toggleGridWordByIdx(idx) {
       const w = VOCAB[idx];
       if (!w) return;
-      speakZh(w.hz);
+      // Normal tap: toggle memorized status silently (NO audio)
       if (isKnown(w)) {
         delete S.known[w.i];
         delete S.known[w.hz];
@@ -1672,6 +1996,53 @@
       }
       saveState(true);
       render();
+    }
+
+    function openWordDetailModal(idx) {
+      const w = VOCAB[idx];
+      if (!w) return;
+      const body = document.getElementById('wordDetailBody');
+      const m = getMeaning(w);
+      const lv30 = w.l30 || w.level;
+      const known = isKnown(w);
+      body.innerHTML = `
+        <div class="between" style="margin-bottom:8px">
+          <div class="row">
+            <span class="lv-chip active" style="padding:2px 9px;font-size:11.5px">HSK 3.0 · L${lv30}</span>
+            ${w.pos30 ? `<span class="h30-tag">${escapeHtml(w.pos30)}</span>` : ''}
+            ${known ? `<span class="known-badge">✓ จำได้แล้ว</span>` : ''}
+          </div>
+          <button class="btn sm" onclick="closeWordDetailModal()">✕</button>
+        </div>
+
+        <div style="text-align:center;padding:8px 0 12px">
+          <div class="hz-font" style="font-size:48px;font-weight:800;line-height:1.2">${renderColoredHanzi(w.hz, S.colorChars)}</div>
+          <div style="color:var(--accent);font-size:20px;font-weight:700;margin-top:4px">${escapeHtml(w.py)}</div>
+          <div style="font-size:18px;font-weight:700;margin-top:6px">${escapeHtml(m)}</div>
+          ${m === '—' ? `<button class="btn sm" style="margin-top:6px" onclick="translateThaiOnline(${w.i}); setTimeout(()=>openWordDetailModal(${w.i}), 1400)">🇹🇭 แปลไทยออนไลน์</button>` : ''}
+          ${w.en ? `<div class="muted" style="font-size:13px;margin-top:2px">${escapeHtml(w.en)}</div>` : ''}
+        </div>
+
+        ${w.ex ? `
+          <div class="card" style="background:var(--bg-soft);margin-bottom:12px;padding:12px">
+            <div class="muted" style="font-size:12px;margin-bottom:4px">💬 ตัวอย่างการใช้:</div>
+            <div class="hz-font" style="font-size:17px">${renderColoredHanzi(w.ex, S.colorChars)}</div>
+          </div>
+        ` : `<div class="muted" style="text-align:center;font-size:12.5px;margin-bottom:12px">ยังไม่มีประโยคตัวอย่างสำหรับคำนี้</div>`}
+
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" onclick="speakZh('${escapeHtml(w.hz)}')">🔊 ฟังเสียงคำศัพท์</button>
+          ${w.ex ? `<button class="btn" onclick="speakZh('${escapeHtml(w.ex)}', 0.9)">🔊 ฟังประโยค</button>` : ''}
+          <button class="btn ${known ? '' : 'ok'}" onclick="toggleGridWordByIdx(${w.i}); openWordDetailModal(${w.i});">
+            ${known ? 'ยกเลิกจำได้' : '✅ จำได้แล้ว'}
+          </button>
+        </div>
+      `;
+      document.getElementById('wordDetailModal').classList.add('open');
+    }
+
+    function closeWordDetailModal() {
+      document.getElementById('wordDetailModal').classList.remove('open');
     }
 
     /* =====================================================================
@@ -2072,6 +2443,11 @@
               <span class="tool-name">แตกศัพท์ & หมวดนำ</span>
               <span class="tool-desc">แยกองค์ประกอบตัวอักษร</span>
             </button>
+            <button class="tool-tile" onclick="navTo('more','picmatch')">
+              <span class="tool-ico">🖼️</span>
+              <span class="tool-name">จับคู่รูปกับศัพท์</span>
+              <span class="tool-desc">ดูรูปแล้วทายคำศัพท์ HSK 3.0</span>
+            </button>
             <button class="tool-tile" onclick="navTo('more','backup')">
               <span class="tool-ico">⚙️</span>
               <span class="tool-name">ตั้งค่า & สำรองข้อมูล</span>
@@ -2096,6 +2472,7 @@
       if (currentMoreTool === 'similar') return backBar + renderSimilarTool();
       if (currentMoreTool === 'stroke') return backBar + renderStrokeTool();
       if (currentMoreTool === 'decomp') return backBar + renderDecompTool();
+      if (currentMoreTool === 'picmatch') return backBar + renderPictureMatchTool();
       if (currentMoreTool === 'backup') return backBar + renderBackupTool();
       return backBar;
     }
@@ -2754,6 +3131,448 @@
       `;
     }
 
+    /* --- 11.8B Picture Match Mode (Real Photos + Match Pairs & Quiz · HSK 3.0) --- */
+    const PIC_BANK = [
+      { hz: "茶", wiki: "Tea", emoji: "🍵", hint: "เครื่องดื่มชงจากใบชา" },
+      { hz: "咖啡", wiki: "Coffee", emoji: "☕", hint: "เครื่องดื่มกาแฟ" },
+      { hz: "水", wiki: "Water", emoji: "💧", hint: "น้ำดื่ม" },
+      { hz: "米饭", wiki: "Cooked_rice", emoji: "🍚", hint: "ข้าวสวย" },
+      { hz: "面包", wiki: "Bread", emoji: "🍞", hint: "ขนมปัง" },
+      { hz: "苹果", wiki: "Apple", emoji: "🍎", hint: "ผลไม้สีแดง" },
+      { hz: "香蕉", wiki: "Banana", emoji: "🍌", hint: "ผลไม้สีเหลือง" },
+      { hz: "西瓜", wiki: "Watermelon", emoji: "🍉", hint: "ผลไม้เนื้อแดงหน้าร้อน" },
+      { hz: "鸡蛋", wiki: "Egg_as_food", emoji: "🥚", hint: "ไข่ไก่" },
+      { hz: "牛奶", wiki: "Milk", emoji: "🥛", hint: "นมวัว" },
+      { hz: "飞机", wiki: "Airplane", emoji: "✈️", hint: "เครื่องบิน" },
+      { hz: "出租车", wiki: "Taxi", emoji: "🚕", hint: "รถแท็กซี่" },
+      { hz: "自行车", wiki: "Bicycle", emoji: "🚲", hint: "รถจักรยาน" },
+      { hz: "汽车", wiki: "Car", emoji: "🚗", hint: "รถยนต์" },
+      { hz: "手机", wiki: "Smartphone", emoji: "📱", hint: "โทรศัพท์มือถือ" },
+      { hz: "电脑", wiki: "Laptop", emoji: "💻", hint: "คอมพิวเตอร์" },
+      { hz: "电视", wiki: "Television", emoji: "📺", hint: "โทรทัศน์" },
+      { hz: "电影", wiki: "Movie_theater", emoji: "🎬", hint: "ภาพยนตร์" },
+      { hz: "书", wiki: "Book", emoji: "📘", hint: "หนังสือ" },
+      { hz: "医生", wiki: "Physician", emoji: "🩺", hint: "หมอ / แพทย์" },
+      { hz: "医院", wiki: "Hospital", emoji: "🏥", hint: "โรงพยาบาล" },
+      { hz: "学校", wiki: "School", emoji: "🏫", hint: "โรงเรียน" },
+      { hz: "猫", wiki: "Cat", emoji: "🐱", hint: "แมว" },
+      { hz: "狗", wiki: "Dog", emoji: "🐶", hint: "สุนัข / หมา" },
+      { hz: "鸟", wiki: "Bird", emoji: "🐦", hint: "นก" },
+      { hz: "鱼", wiki: "Fish", emoji: "🐟", hint: "ปลา" },
+      { hz: "太阳", wiki: "Sun", emoji: "☀️", hint: "ดวงอาทิตย์" },
+      { hz: "月亮", wiki: "Moon", emoji: "🌙", hint: "ดวงจันทร์" },
+      { hz: "雪", wiki: "Snow", emoji: "❄️", hint: "หิมะ" },
+      { hz: "花", wiki: "Flower", emoji: "🌸", hint: "ดอกไม้" },
+      { hz: "树", wiki: "Tree", emoji: "🌳", hint: "ต้นไม้" },
+      { hz: "衣服", wiki: "Clothing", emoji: "👕", hint: "เสื้อผ้า" },
+      { hz: "鞋", wiki: "Shoe", emoji: "👟", hint: "รองเท้า" },
+      { hz: "眼镜", wiki: "Glasses", emoji: "👓", hint: "แว่นตา" },
+      { hz: "钱", wiki: "Banknote", emoji: "💴", hint: "เงิน" },
+      { hz: "地图", wiki: "Map", emoji: "🗺️", hint: "แผนที่" },
+      { hz: "护照", wiki: "Passport", emoji: "🛂", hint: "หนังสือเดินทาง" },
+      { hz: "公园", wiki: "Park", emoji: "🏞️", hint: "สวนสาธารณะ" },
+      { hz: "图书馆", wiki: "Library", emoji: "🏛️", hint: "ห้องสมุด" },
+      { hz: "银行", wiki: "Bank", emoji: "🏦", hint: "ธนาคาร" },
+      { hz: "机场", wiki: "Airport", emoji: "🛫", hint: "สนามบิน" },
+      { hz: "礼物", wiki: "Gift", emoji: "🎁", hint: "ของขวัญ" },
+      { hz: "蛋糕", wiki: "Cake", emoji: "🎂", hint: "เค้ก" },
+      { hz: "啤酒", wiki: "Beer", emoji: "🍺", hint: "เบียร์" },
+      { hz: "桌子", wiki: "Table_(furniture)", emoji: "🪑", hint: "โต๊ะ" },
+      { hz: "椅子", wiki: "Chair", emoji: "🪑", hint: "เก้าอี้" },
+      { hz: "手表", wiki: "Watch", emoji: "⌚", hint: "นาฬิกาข้อมือ" },
+      { hz: "船", wiki: "Ship", emoji: "🚢", hint: "เรือ" },
+      { hz: "地铁", wiki: "Rapid_transit", emoji: "🚇", hint: "รถไฟใต้ดิน" },
+      { hz: "电梯", wiki: "Elevator", emoji: "🛗", hint: "ลิฟต์" },
+      { hz: "冰箱", wiki: "Refrigerator", emoji: "🧊", hint: "ตู้เย็น" },
+      { hz: "空调", wiki: "Air_conditioning", emoji: "❄️", hint: "เครื่องปรับอากาศ" },
+      { hz: "筷子", wiki: "Chopsticks", emoji: "🥢", hint: "ตะเกียบ" },
+      { hz: "碗", wiki: "Bowl", emoji: "🥣", hint: "ชาม / ถ้วย" },
+      { hz: "盘子", wiki: "Plate_(dishware)", emoji: "🍽️", hint: "จาน" },
+      { hz: "帽子", wiki: "Hat", emoji: "🧢", hint: "หมวก" },
+      { hz: "伞", wiki: "Umbrella", emoji: "☂️", hint: "ร่ม" },
+      { hz: "河", wiki: "River", emoji: "🏞️", hint: "แม่น้ำ" },
+      { hz: "云", wiki: "Cloud", emoji: "☁️", hint: "เมฆ" },
+      { hz: "马", wiki: "Horse", emoji: "🐴", hint: "ม้า" },
+      { hz: "葡萄", wiki: "Grape", emoji: "🍇", hint: "องุ่น" },
+      { hz: "糖", wiki: "Candy", emoji: "🍬", hint: "ลูกอม / น้ำตาล" },
+      { hz: "铅笔", wiki: "Pencil", emoji: "✏️", hint: "ดินสอ" },
+      { hz: "长城", wiki: "Great_Wall_of_China", emoji: "🏯", hint: "กำแพงเมืองจีน" },
+      { hz: "桥", wiki: "Bridge", emoji: "🌉", hint: "สะพาน" },
+      { hz: "巧克力", wiki: "Chocolate", emoji: "🍫", hint: "ช็อกโกแลต" },
+      { hz: "西红柿", wiki: "Tomato", emoji: "🍅", hint: "มะเขือเทศ" },
+      { hz: "饺子", wiki: "Jiaozi", emoji: "🥟", hint: "เกี๊ยว" },
+      { hz: "沙发", wiki: "Couch", emoji: "🛋️", hint: "โซฟา" },
+      { hz: "镜子", wiki: "Mirror", emoji: "🪞", hint: "กระจกเงา" },
+      { hz: "毛巾", wiki: "Towel", emoji: "🧻", hint: "ผ้าขนหนู" },
+      { hz: "袜子", wiki: "Sock", emoji: "🧦", hint: "ถุงเท้า" },
+      { hz: "羽毛球", wiki: "Badminton", emoji: "🏸", hint: "แบดมินตัน" },
+      { hz: "网球", wiki: "Tennis", emoji: "🎾", hint: "เทนนิส" },
+      { hz: "信用卡", wiki: "Credit_card", emoji: "💳", hint: "บัตรเครดิต" },
+      { hz: "洗衣机", wiki: "Washing_machine", emoji: "🫧", hint: "เครื่องซักผ้า" },
+      { hz: "猪", wiki: "Pig", emoji: "🐷", hint: "หมู" },
+      { hz: "大象", wiki: "Elephant", emoji: "🐘", hint: "ช้าง" },
+      { hz: "沙漠", wiki: "Desert", emoji: "🏜️", hint: "ทะเลทราย" },
+      { hz: "电池", wiki: "Electric_battery", emoji: "🔋", hint: "แบตเตอรี่" },
+      { hz: "键盘", wiki: "Computer_keyboard", emoji: "⌨️", hint: "คีย์บอร์ด" },
+      { hz: "鼠标", wiki: "Computer_mouse", emoji: "🖱️", hint: "เมาส์" },
+      { hz: "剪刀", wiki: "Scissors", emoji: "✂️", hint: "กรรไกร" },
+      { hz: "玉米", wiki: "Maize", emoji: "🌽", hint: "ข้าวโพด" },
+      { hz: "土豆", wiki: "Potato", emoji: "🥔", hint: "มันฝรั่ง" },
+      { hz: "黄瓜", wiki: "Cucumber", emoji: "🥒", hint: "แตงกวา" },
+      { hz: "花生", wiki: "Peanut", emoji: "🥜", hint: "ถั่วลิสง" },
+      { hz: "竹子", wiki: "Bamboo", emoji: "🎋", hint: "ไม้ไผ่" },
+      { hz: "海洋", wiki: "Ocean", emoji: "🌊", hint: "มหาสมุทร" },
+      { hz: "火箭", wiki: "Rocket", emoji: "🚀", hint: "จรวด" },
+      { hz: "蚂蚁", wiki: "Ant", emoji: "🐜", hint: "มด" },
+      { hz: "馒头", wiki: "Mantou", emoji: "🥟", hint: "หมั่นโถว" }
+    ];
+
+    const PIC_CACHE_KEY = 'hsk_pic_cache_v1';
+    let PIC_URL_CACHE = {};
+    try { PIC_URL_CACHE = JSON.parse(localStorage.getItem(PIC_CACHE_KEY) || '{}') || {}; } catch (e) {}
+    const PIC_FETCHING = new Set();
+
+    function fetchRealPhoto(item) {
+      if (!item || !item.wiki) return;
+      if (PIC_URL_CACHE[item.wiki] || PIC_FETCHING.has(item.wiki)) return;
+      PIC_FETCHING.add(item.wiki);
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(item.wiki)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          const url = data?.thumbnail?.source || data?.originalimage?.source || '';
+          if (url) {
+            PIC_URL_CACHE[item.wiki] = url;
+            try { localStorage.setItem(PIC_CACHE_KEY, JSON.stringify(PIC_URL_CACHE)); } catch (e) {}
+            if (currentTab === 'more' && currentMoreTool === 'picmatch') render();
+          }
+        })
+        .catch(() => {})
+        .finally(() => PIC_FETCHING.delete(item.wiki));
+    }
+
+    function getPicVisualHtml(item, isLarge = false) {
+      const url = item.wiki ? PIC_URL_CACHE[item.wiki] : '';
+      if (!url && item.wiki) fetchRealPhoto(item);
+      if (url) {
+        return `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.hint)}" loading="lazy" onerror="this.remove()" />`;
+      }
+      return `<span style="font-size:${isLarge ? '64px' : '40px'}">${item.emoji}</span>`;
+    }
+
+    const PIC_BANK_MAP = new Map(PIC_BANK.map(item => [item.hz, item]));
+
+    function deriveWikiTitle(w) {
+      if (!w || !w.en) return '';
+      const first = String(w.en).split(/[;,]/)[0].replace(/\(.*?\)/g, '').replace(/^to\s+/i, '').trim();
+      if (!first || first.length > 26 || /[^a-zA-Z\s-]/.test(first)) return '';
+      return first.charAt(0).toUpperCase() + first.slice(1).replace(/\s+/g, '_');
+    }
+
+    function getAvailablePicItems() {
+      const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const targetPool = S.lv ? h30Pool.filter(w => (w.l30 || w.level) === S.lv) : h30Pool;
+      const usePool = targetPool.length >= 4 ? targetPool : h30Pool;
+
+      const items = [];
+      for (const w of usePool) {
+        const key = normH(w.hz);
+        const preset = PIC_BANK_MAP.get(key);
+        if (preset) {
+          items.push({ ...preset, word: w });
+        } else {
+          const wiki = deriveWikiTitle(w);
+          const hint = getMeaning(w);
+          if (wiki || (hint && hint !== '—')) {
+            items.push({
+              hz: w.hz,
+              wiki,
+              emoji: '🃏',
+              hint: hint !== '—' ? hint : (w.en || 'คำศัพท์ HSK 3.0'),
+              word: w
+            });
+          }
+        }
+      }
+      return items.length >= 4 ? items : PIC_BANK.map(item => {
+        const w = WORD_DICT.get(item.hz);
+        return w ? { ...item, word: w } : null;
+      }).filter(Boolean);
+    }
+
+    function openImgZoom(title, url, emoji) {
+      const modal = document.getElementById('imgZoomModal');
+      document.getElementById('imgZoomTitle').textContent = title || 'ดูรูปขนาดใหญ่';
+      document.getElementById('imgZoomBody').innerHTML = url
+        ? `<img src="${escapeHtml(url)}" style="width:100%;max-height:70vh;object-fit:contain;display:block" />`
+        : `<span style="font-size:96px">${emoji || '🖼️'}</span>`;
+      modal.classList.add('open');
+    }
+
+    function closeImgZoom() {
+      document.getElementById('imgZoomModal').classList.remove('open');
+    }
+
+    let picSubMode = 'pairs'; // 'pairs' (จับคู่ 4 คู่) | 'quiz' (ทายจากรูป 1 รูป)
+    let picScore = 0;
+    let picStreak = 0;
+
+    // Mode A: Match Pairs (4 photos <-> 4 HSK 3.0 words)
+    let pmBoard = null;
+    function buildMatchPairsBoard() {
+      const items = getAvailablePicItems();
+      const picked = [...items].sort(() => Math.random() - 0.5).slice(0, 4);
+      picked.forEach(fetchRealPhoto);
+      pmBoard = {
+        leftPics: [...picked].sort(() => Math.random() - 0.5),
+        rightWords: [...picked].sort(() => Math.random() - 0.5),
+        matchedSet: new Set(),
+        selPicHz: null,
+        selWordHz: null,
+        wrongPair: null,
+        lastMatched: null
+      };
+    }
+
+    // Mode B: Picture Quiz (1 large photo -> 4 word choices)
+    let picRound = null;
+    function buildPictureRound() {
+      const items = getAvailablePicItems();
+      const target = items[Math.floor(Math.random() * items.length)];
+      fetchRealPhoto(target);
+      const distractors = items
+        .filter(x => x.word.hz !== target.word.hz)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+      picRound = {
+        target,
+        options,
+        answerIdx: options.findIndex(o => o.word.hz === target.word.hz),
+        selectedIdx: null
+      };
+    }
+
+    function renderPictureMatchTool() {
+      const modeTabs = `
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn sm ${picSubMode==='pairs'?'primary':''}" onclick="picSubMode='pairs'; if(!pmBoard)buildMatchPairsBoard(); render();">🧩 จับคู่รูปกับศัพท์ (4 คู่)</button>
+          <button class="btn sm ${picSubMode==='quiz'?'primary':''}" onclick="picSubMode='quiz'; if(!picRound)buildPictureRound(); render();">🎯 ทายคำจากรูป</button>
+        </div>
+      `;
+
+      if (picSubMode === 'pairs') {
+        if (!pmBoard) buildMatchPairsBoard();
+        const allDone = pmBoard.matchedSet.size === pmBoard.leftPics.length;
+
+        return `
+          ${levelSelectorHtml()}
+          <div class="card">
+            <div class="between" style="margin-bottom:8px">
+              <strong style="font-size:16px">🖼️ โหมดจับคู่รูปกับศัพท์ HSK 3.0</strong>
+              <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
+            </div>
+            ${modeTabs}
+            <div class="muted" style="font-size:12.5px">
+              👆 แตะ <b>รูปภาพฝั่งซ้าย</b> แล้วแตะ <b>คำศัพท์จีนฝั่งขวา</b> ที่ความหมายตรงกัน (จับคู่ได้ ${pmBoard.matchedSet.size}/${pmBoard.leftPics.length})
+            </div>
+
+            <div class="pm-board">
+              <div class="pm-col">
+                ${pmBoard.leftPics.map(item => {
+                  const hz = item.word.hz;
+                  const isMatched = pmBoard.matchedSet.has(hz);
+                  const isSel = pmBoard.selPicHz === hz;
+                  const isWrong = pmBoard.wrongPair && pmBoard.wrongPair.pic === hz;
+                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
+                  return `
+                    <div class="${cls}" onclick="${isMatched ? '' : `selectPmPic('${escapeHtml(hz)}')`}">
+                      <button class="pm-zoom-btn" title="ขยายดูรูปใหญ่"
+                        onclick="event.stopPropagation(); openImgZoom('ดูรูปขนาดใหญ่', PIC_URL_CACHE['${escapeHtml(item.wiki || '')}'] || '', '${escapeHtml(item.emoji)}')">🔍</button>
+                      <div class="pm-thumb">${getPicVisualHtml(item, false)}</div>
+                      ${isMatched ? `<div style="font-size:11.5px;font-weight:700;color:var(--ok);margin-top:4px">✓ ${escapeHtml(item.hint)}</div>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="pm-col">
+                ${pmBoard.rightWords.map(item => {
+                  const hz = item.word.hz;
+                  const isMatched = pmBoard.matchedSet.has(hz);
+                  const isSel = pmBoard.selWordHz === hz;
+                  const isWrong = pmBoard.wrongPair && pmBoard.wrongPair.word === hz;
+                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
+                  return `
+                    <button class="${cls}" ${isMatched ? 'disabled' : ''} onclick="selectPmWord('${escapeHtml(hz)}')">
+                      <div class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(hz, S.colorChars)}</div>
+                      ${isMatched
+                        ? `<div style="font-size:12px;color:var(--accent);font-weight:700">${escapeHtml(item.word.py)}</div>
+                           <div class="muted" style="font-size:11.5px">${escapeHtml(getMeaning(item.word))}</div>`
+                        : `<div class="muted" style="font-size:11.5px;margin-top:2px">HSK 3.0 · L${item.word.l30 || item.word.level}</div>`
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${pmBoard.lastMatched ? `
+              <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0;padding:10px 12px">
+                <div class="between">
+                  <div>
+                    <span class="hz-font" style="font-weight:800;font-size:18px">${escapeHtml(pmBoard.lastMatched.word.hz)}</span>
+                    <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(pmBoard.lastMatched.word.py)}</span>
+                    <span class="muted" style="margin-left:6px">— ${escapeHtml(getMeaning(pmBoard.lastMatched.word))}</span>
+                  </div>
+                  <button class="btn sm" onclick="speakZh('${escapeHtml(pmBoard.lastMatched.word.hz)}')">🔊</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${allDone ? `
+              <div style="text-align:center;margin-top:14px">
+                <div style="font-weight:800;color:var(--ok);margin-bottom:8px">🎉 จับคู่ครบทั้ง 4 คู่แล้ว!</div>
+                <button class="btn primary" onclick="buildMatchPairsBoard(); render();">เล่นชุดถัดไป -></button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // Picture Quiz sub-mode
+      if (!picRound) buildPictureRound();
+      const locked = picRound.selectedIdx !== null;
+      const isRight = picRound.selectedIdx === picRound.answerIdx;
+
+      return `
+        ${levelSelectorHtml()}
+        <div class="card">
+          <div class="between" style="margin-bottom:8px">
+            <strong style="font-size:16px">🖼️ ทายคำศัพท์จากรูปภาพ (HSK 3.0)</strong>
+            <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
+          </div>
+          ${modeTabs}
+
+          <div class="pic-card">
+            <div class="pic-scene">${getPicVisualHtml(picRound.target, true)}</div>
+            <div style="font-weight:800;font-size:17px">ภาพนี้ตรงกับคำศัพท์ใด?</div>
+            <div class="muted" style="font-size:13px;margin-top:2px">คำใบ้: ${escapeHtml(picRound.target.hint)}</div>
+          </div>
+
+          <div class="pic-grid">
+            ${picRound.options.map((opt, idx) => {
+              let cls = 'pic-opt';
+              if (locked) {
+                if (idx === picRound.answerIdx) cls += ' correct';
+                else if (idx === picRound.selectedIdx) cls += ' wrong';
+              }
+              return `
+                <button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerPictureMatch(${idx})">
+                  <div class="hz-font" style="font-size:26px;font-weight:800">${renderColoredHanzi(opt.word.hz, S.colorChars)}</div>
+                  ${locked ? `
+                    <div style="color:var(--accent);font-weight:700;font-size:13.5px;margin-top:2px">${escapeHtml(opt.word.py)}</div>
+                    <div class="muted" style="font-size:12.5px">${escapeHtml(getMeaning(opt.word))}</div>
+                  ` : `<div class="muted" style="font-size:12px;margin-top:4px">HSK 3.0 · L${opt.word.l30 || opt.word.level}</div>`}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${locked ? `
+            <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
+              <div class="between">
+                <strong style="color:${isRight ? 'var(--ok)' : 'var(--accent)'}">
+                  ${isRight ? '🎉 ถูกต้อง!' : `❌ ยังไม่ถูก — คำตอบคือ ${picRound.target.word.hz} (${picRound.target.word.py})`}
+                </strong>
+                <button class="btn sm" onclick="speakZh('${escapeHtml(picRound.target.word.hz)}')">🔊 ฟัง</button>
+              </div>
+              <div style="text-align:right;margin-top:10px">
+                <button class="btn primary" onclick="buildPictureRound(); render();">ข้อถัดไป -></button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectPmPic(hz) {
+      if (!pmBoard || pmBoard.matchedSet.has(hz)) return;
+      pmBoard.selPicHz = (pmBoard.selPicHz === hz) ? null : hz;
+      pmBoard.wrongPair = null;
+      checkPmPair();
+    }
+
+    function selectPmWord(hz) {
+      if (!pmBoard || pmBoard.matchedSet.has(hz)) return;
+      pmBoard.selWordHz = (pmBoard.selWordHz === hz) ? null : hz;
+      pmBoard.wrongPair = null;
+      checkPmPair();
+    }
+
+    function checkPmPair() {
+      if (!pmBoard.selPicHz || !pmBoard.selWordHz) {
+        render();
+        return;
+      }
+      const picHz = pmBoard.selPicHz;
+      const wordHz = pmBoard.selWordHz;
+      const item = pmBoard.leftPics.find(x => x.word.hz === picHz);
+
+      if (picHz === wordHz && item) {
+        pmBoard.matchedSet.add(picHz);
+        pmBoard.lastMatched = item;
+        pmBoard.selPicHz = null;
+        pmBoard.selWordHz = null;
+        picScore += 1;
+        picStreak += 1;
+        const w = item.word;
+        const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+        S.stat[w.i] = [prev[0] + 1, prev[1]];
+        saveState(true);
+        speakZh(w.hz);
+        showToast(`✅ จับคู่ถูก: ${w.hz} (${w.py})`);
+        render();
+      } else {
+        picStreak = 0;
+        pmBoard.wrongPair = { pic: picHz, word: wordHz };
+        pmBoard.selPicHz = null;
+        pmBoard.selWordHz = null;
+        if (item) {
+          const w = item.word;
+          const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+          S.stat[w.i] = [prev[0], prev[1] + 1];
+          saveState(false);
+        }
+        showToast('❌ ยังไม่ตรงคู่ ลองใหม่อีกครั้ง');
+        render();
+        setTimeout(() => {
+          if (pmBoard) {
+            pmBoard.wrongPair = null;
+            if (currentTab === 'more' && currentMoreTool === 'picmatch') render();
+          }
+        }, 420);
+      }
+    }
+
+    function answerPictureMatch(idx) {
+      if (!picRound || picRound.selectedIdx !== null) return;
+      picRound.selectedIdx = idx;
+      const w = picRound.target.word;
+      const ok = idx === picRound.answerIdx;
+      const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+      if (ok) {
+        picScore += 1;
+        picStreak += 1;
+        S.stat[w.i] = [prev[0] + 1, prev[1]];
+        speakZh(w.hz);
+      } else {
+        picStreak = 0;
+        S.stat[w.i] = [prev[0], prev[1] + 1];
+      }
+      saveState(true);
+      render();
+    }
+
     /* --- 11.9 Settings & Backup --- */
     function renderBackupTool() {
       return `
@@ -2838,7 +3657,7 @@
       const badge = document.getElementById('vocabSourceBadge');
       if (badge) {
         badge.textContent = HAS_VOCAB_FILE
-          ? `2.0 + 3.0 · โหลดแล้ว ${VOCAB.length} คำ`
+          ? `HSK 3.0 · ${H30_OFFICIAL_WORDS.length || UNIQUE_WORDS.length} คำ`
           : `2.0 + 3.0 · โหมดสำรอง (${VOCAB.length} คำ)`;
       }
 
