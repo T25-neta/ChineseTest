@@ -1484,9 +1484,8 @@
       fcQueue = [];
       fcIndex = 0;
       fcFlipped = false;
-      picRound = null;
-      pmBoard = null;
-      ctxBoard = null;
+      unifiedState = null;
+      unifiedRoundNum = 0;
       render();
     }
 
@@ -3404,96 +3403,144 @@
       document.getElementById('imgZoomModal').classList.remove('open');
     }
 
-    let picSubMode = 'pairs'; // 'pairs' (จับคู่ 4 คู่) | 'quiz' (ทายจากรูป 1 รูป)
+    // Unified Smart Match Mode (combines Photo Match + Context/Blank Match + Quick Quiz into ONE seamless mode)
     let picScore = 0;
     let picStreak = 0;
+    let unifiedRoundNum = 0;
+    let unifiedState = null; // { type: 'hybrid_pairs' | 'quick_quiz', ... }
 
-    // Mode A: Match Pairs (4 photos <-> 4 HSK 3.0 words)
-    let pmBoard = null;
-    function buildMatchPairsBoard() {
-      const items = getAvailablePicItems();
-      const picked = [...items].sort(() => Math.random() - 0.5).slice(0, 4);
-      picked.forEach(fetchRealPhoto);
-      pmBoard = {
-        leftPics: [...picked].sort(() => Math.random() - 0.5),
-        rightWords: [...picked].sort(() => Math.random() - 0.5),
-        matchedSet: new Set(),
-        selPicHz: null,
-        selWordHz: null,
-        wrongPair: null,
-        lastMatched: null
-      };
-    }
+    function buildUnifiedRound() {
+      unifiedRoundNum += 1;
+      const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const levelPool = S.lv ? h30Pool.filter(w => (w.l30 || w.level) === S.lv) : h30Pool;
+      const activePool = levelPool.length >= 4 ? levelPool : h30Pool;
 
-    // Mode B: Picture Quiz (1 large photo -> 4 word choices)
-    let picRound = null;
-    function buildPictureRound() {
-      const items = getAvailablePicItems();
-      const target = items[Math.floor(Math.random() * items.length)];
-      fetchRealPhoto(target);
-      const distractors = items
-        .filter(x => x.word.hz !== target.word.hz)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
-      picRound = {
-        target,
-        options,
-        answerIdx: options.findIndex(o => o.word.hz === target.word.hz),
-        selectedIdx: null
-      };
-    }
-
-    // Mode C: Context & Meaning Match (ALL 5,135 HSK 3.0 words — verbs, adjectives, abstract words!)
-    let ctxBoard = null;
-    function buildContextMatchBoard() {
-      const pool = getFilteredVocab(false).filter(w => {
+      const picItems = getAvailablePicItems();
+      const ctxPool = activePool.filter(w => {
+        if (PIC_BANK_MAP.has(normH(w.hz))) return false;
         const m = getMeaning(w);
         return (w.ex && w.ex.includes(w.hz)) || (m && m !== '—');
       });
-      const usePool = pool.length >= 4 ? pool : getFilteredVocab(false);
-      const picked = [...usePool].sort(() => Math.random() - 0.5).slice(0, 4);
-      ctxBoard = {
-        leftClues: [...picked].sort(() => Math.random() - 0.5),
+
+      // Every 3rd round is a Quick Quiz (1 big photo or context -> 4 choices); otherwise Hybrid 4-Pair Match Board
+      const isQuizRound = (unifiedRoundNum % 3 === 0);
+
+      if (isQuizRound) {
+        const usePhoto = picItems.length >= 4 && (Math.random() < 0.7 || ctxPool.length < 4);
+        if (usePhoto) {
+          const target = picItems[Math.floor(Math.random() * picItems.length)];
+          fetchRealPhoto(target);
+          const distractors = picItems
+            .filter(x => x.word.hz !== target.word.hz)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+          const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+          unifiedState = {
+            type: 'quick_quiz',
+            isPhoto: true,
+            target,
+            options,
+            answerIdx: options.findIndex(o => o.word.hz === target.word.hz),
+            selectedIdx: null
+          };
+        } else {
+          const pool = ctxPool.length >= 4 ? ctxPool : activePool;
+          const targetW = pool[Math.floor(Math.random() * pool.length)];
+          const target = { word: targetW, emoji: '💬', hint: getMeaning(targetW), wiki: '' };
+          const distractors = pool
+            .filter(w => w.hz !== targetW.hz)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map(w => ({ word: w, emoji: '💬', hint: getMeaning(w), wiki: '' }));
+          const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+          unifiedState = {
+            type: 'quick_quiz',
+            isPhoto: false,
+            target,
+            options,
+            answerIdx: options.findIndex(o => o.word.hz === targetW.hz),
+            selectedIdx: null
+          };
+        }
+        return;
+      }
+
+      // Hybrid 4-Pair Match Board: mix 2 Photo cards + 2 Context/Verb cards (or adapt to available pool)
+      const picked = [];
+      const usedHz = new Set();
+
+      const photoCount = ctxPool.length >= 2 ? 2 : Math.min(4, picItems.length);
+      const shuffledPics = [...picItems].sort(() => Math.random() - 0.5);
+      for (const item of shuffledPics) {
+        if (picked.length >= photoCount) break;
+        if (usedHz.has(item.word.hz)) continue;
+        usedHz.add(item.word.hz);
+        fetchRealPhoto(item);
+        picked.push({ kind: 'photo', ...item });
+      }
+
+      const shuffledCtx = [...ctxPool].sort(() => Math.random() - 0.5);
+      for (const w of shuffledCtx) {
+        if (picked.length >= 4) break;
+        if (usedHz.has(w.hz)) continue;
+        usedHz.add(w.hz);
+        picked.push({ kind: 'context', word: w, wiki: '', emoji: '💬', hint: getMeaning(w) });
+      }
+
+      // Fill any remaining slots up to 4
+      if (picked.length < 4) {
+        for (const item of shuffledPics) {
+          if (picked.length >= 4) break;
+          if (usedHz.has(item.word.hz)) continue;
+          usedHz.add(item.word.hz);
+          fetchRealPhoto(item);
+          picked.push({ kind: 'photo', ...item });
+        }
+      }
+
+      unifiedState = {
+        type: 'hybrid_pairs',
+        leftCards: [...picked].sort(() => Math.random() - 0.5),
         rightWords: [...picked].sort(() => Math.random() - 0.5),
         matchedSet: new Set(),
-        selClueHz: null,
-        selWordHz: null,
+        selLeftHz: null,
+        selRightHz: null,
         wrongPair: null,
         lastMatched: null
       };
     }
 
-    function selectCtxClue(hz) {
-      if (!ctxBoard || ctxBoard.matchedSet.has(hz)) return;
-      ctxBoard.selClueHz = (ctxBoard.selClueHz === hz) ? null : hz;
-      ctxBoard.wrongPair = null;
-      checkCtxPair();
+    function selectUnifiedLeft(hz) {
+      if (!unifiedState || unifiedState.type !== 'hybrid_pairs' || unifiedState.matchedSet.has(hz)) return;
+      unifiedState.selLeftHz = (unifiedState.selLeftHz === hz) ? null : hz;
+      unifiedState.wrongPair = null;
+      checkUnifiedPair();
     }
 
-    function selectCtxWord(hz) {
-      if (!ctxBoard || ctxBoard.matchedSet.has(hz)) return;
-      ctxBoard.selWordHz = (ctxBoard.selWordHz === hz) ? null : hz;
-      ctxBoard.wrongPair = null;
-      checkCtxPair();
+    function selectUnifiedRight(hz) {
+      if (!unifiedState || unifiedState.type !== 'hybrid_pairs' || unifiedState.matchedSet.has(hz)) return;
+      unifiedState.selRightHz = (unifiedState.selRightHz === hz) ? null : hz;
+      unifiedState.wrongPair = null;
+      checkUnifiedPair();
     }
 
-    function checkCtxPair() {
-      if (!ctxBoard.selClueHz || !ctxBoard.selWordHz) {
+    function checkUnifiedPair() {
+      if (!unifiedState.selLeftHz || !unifiedState.selRightHz) {
         render();
         return;
       }
-      const clueHz = ctxBoard.selClueHz;
-      const wordHz = ctxBoard.selWordHz;
-      const w = ctxBoard.leftClues.find(x => x.hz === clueHz);
+      const leftHz = unifiedState.selLeftHz;
+      const rightHz = unifiedState.selRightHz;
+      const item = unifiedState.leftCards.find(x => x.word.hz === leftHz);
 
-      if (clueHz === wordHz && w) {
-        ctxBoard.matchedSet.add(clueHz);
-        ctxBoard.lastMatched = w;
-        ctxBoard.selClueHz = null;
-        ctxBoard.selWordHz = null;
+      if (leftHz === rightHz && item) {
+        unifiedState.matchedSet.add(leftHz);
+        unifiedState.lastMatched = item;
+        unifiedState.selLeftHz = null;
+        unifiedState.selRightHz = null;
         picScore += 1;
         picStreak += 1;
+        const w = item.word;
         const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
         S.stat[w.i] = [prev[0] + 1, prev[1]];
         saveState(true);
@@ -3502,10 +3549,11 @@
         render();
       } else {
         picStreak = 0;
-        ctxBoard.wrongPair = { clue: clueHz, word: wordHz };
-        ctxBoard.selClueHz = null;
-        ctxBoard.selWordHz = null;
-        if (w) {
+        unifiedState.wrongPair = { left: leftHz, right: rightHz };
+        unifiedState.selLeftHz = null;
+        unifiedState.selRightHz = null;
+        if (item) {
+          const w = item.word;
           const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
           S.stat[w.i] = [prev[0], prev[1] + 1];
           saveState(false);
@@ -3513,76 +3561,101 @@
         showToast('❌ ยังไม่ตรงคู่ ลองใหม่อีกครั้ง');
         render();
         setTimeout(() => {
-          if (ctxBoard) {
-            ctxBoard.wrongPair = null;
+          if (unifiedState && unifiedState.type === 'hybrid_pairs') {
+            unifiedState.wrongPair = null;
             if (currentTab === 'more' && currentMoreTool === 'picmatch') render();
           }
         }, 420);
       }
     }
 
+    function answerUnifiedQuiz(idx) {
+      if (!unifiedState || unifiedState.type !== 'quick_quiz' || unifiedState.selectedIdx !== null) return;
+      unifiedState.selectedIdx = idx;
+      const w = unifiedState.target.word;
+      const ok = idx === unifiedState.answerIdx;
+      const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
+      if (ok) {
+        picScore += 1;
+        picStreak += 1;
+        S.stat[w.i] = [prev[0] + 1, prev[1]];
+        speakZh(w.hz);
+      } else {
+        picStreak = 0;
+        S.stat[w.i] = [prev[0], prev[1] + 1];
+      }
+      saveState(true);
+      render();
+    }
+
     function renderPictureMatchTool() {
-      const modeTabs = `
-        <div class="row" style="margin-bottom:10px">
-          <button class="btn sm ${picSubMode==='pairs'?'primary':''}" onclick="picSubMode='pairs'; if(!pmBoard)buildMatchPairsBoard(); render();">🖼️ จับคู่รูปภาพ</button>
-          <button class="btn sm ${picSubMode==='context'?'primary':''}" onclick="picSubMode='context'; if(!ctxBoard)buildContextMatchBoard(); render();">💬 จับคู่บริบท/คำแปล (ทุกคำ)</button>
-          <button class="btn sm ${picSubMode==='quiz'?'primary':''}" onclick="picSubMode='quiz'; if(!picRound)buildPictureRound(); render();">🎯 ทายคำจากรูป</button>
-        </div>
-      `;
+      if (!unifiedState) buildUnifiedRound();
 
-      if (picSubMode === 'context') {
-        if (!ctxBoard) buildContextMatchBoard();
-        const allDone = ctxBoard.matchedSet.size === ctxBoard.leftClues.length;
-
+      if (unifiedState.type === 'hybrid_pairs') {
+        const allDone = unifiedState.matchedSet.size === unifiedState.leftCards.length;
         return `
           ${levelSelectorHtml()}
           <div class="card">
-            <div class="between" style="margin-bottom:8px">
-              <strong style="font-size:16px">💬 จับคู่บริบท & คำแปล (ครบทุกคำ HSK 3.0)</strong>
+            <div class="between" style="margin-bottom:6px">
+              <strong style="font-size:16px">🧩 โหมดจับคู่รวม HSK 3.0 (รูปภาพ + บริบท)</strong>
               <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
             </div>
-            ${modeTabs}
-            <div class="muted" style="font-size:12.5px">
-              👆 แตะ <b>คำแปล / ประโยคเว้นช่องว่างฝั่งซ้าย</b> แล้วแตะ <b>คำศัพท์จีนฝั่งขวา</b> (จับคู่ได้ ${ctxBoard.matchedSet.size}/${ctxBoard.leftClues.length})
+            <div class="muted" style="font-size:12.5px;margin-bottom:6px">
+              👆 แตะ <b>รูปภาพหรือคำใบ้ฝั่งซ้าย</b> แล้วแตะ <b>คำศัพท์จีนฝั่งขวา</b> ให้ตรงกัน (จับคู่ได้ ${unifiedState.matchedSet.size}/${unifiedState.leftCards.length})
             </div>
 
             <div class="pm-board">
               <div class="pm-col">
-                ${ctxBoard.leftClues.map(w => {
+                ${unifiedState.leftCards.map(item => {
+                  const w = item.word;
                   const hz = w.hz;
-                  const isMatched = ctxBoard.matchedSet.has(hz);
-                  const isSel = ctxBoard.selClueHz === hz;
-                  const isWrong = ctxBoard.wrongPair && ctxBoard.wrongPair.clue === hz;
+                  const isMatched = unifiedState.matchedSet.has(hz);
+                  const isSel = unifiedState.selLeftHz === hz;
+                  const isWrong = unifiedState.wrongPair && unifiedState.wrongPair.left === hz;
                   const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
-                  const hasBlank = w.ex && w.ex.includes(w.hz);
-                  const blankEx = hasBlank ? w.ex.replaceAll(w.hz, ' ____ ') : '';
-                  const meaning = getMeaning(w);
-                  return `
-                    <button class="${cls}" style="min-height:110px;padding:10px" ${isMatched ? 'disabled' : ''} onclick="selectCtxClue('${escapeHtml(hz)}')">
-                      ${hasBlank ? `
-                        <div class="hz-font" style="font-size:14.5px;font-weight:700;line-height:1.45">${escapeHtml(blankEx)}</div>
-                        ${meaning !== '—' ? `<div class="muted" style="font-size:11.5px;margin-top:4px">${escapeHtml(meaning)}</div>` : ''}
-                      ` : `
-                        <div style="font-size:15px;font-weight:700;line-height:1.35">${escapeHtml(meaning !== '—' ? meaning : (w.en || w.py))}</div>
-                        ${w.pos30 ? `<span class="h30-tag" style="margin-top:5px">${escapeHtml(w.pos30)}</span>` : ''}
-                      `}
-                    </button>
-                  `;
+
+                  if (item.kind === 'photo') {
+                    return `
+                      <div class="${cls}" onclick="${isMatched ? '' : `selectUnifiedLeft('${escapeHtml(hz)}')`}">
+                        <button class="pm-zoom-btn" title="ขยายดูรูปใหญ่"
+                          onclick="event.stopPropagation(); openImgZoom('ดูรูปขนาดใหญ่', PIC_URL_CACHE['${escapeHtml(item.wiki || '')}'] || '', '${escapeHtml(item.emoji)}')">🔍</button>
+                        <div class="pm-thumb">${getPicVisualHtml(item, false)}</div>
+                        ${isMatched ? `<div style="font-size:11.5px;font-weight:700;color:var(--ok);margin-top:4px">✓ ${escapeHtml(item.hint)}</div>` : ''}
+                      </div>
+                    `;
+                  } else {
+                    const hasBlank = w.ex && w.ex.includes(w.hz);
+                    const blankEx = hasBlank ? w.ex.replaceAll(w.hz, ' ____ ') : '';
+                    const meaning = getMeaning(w);
+                    return `
+                      <button class="${cls}" style="padding:10px" ${isMatched ? 'disabled' : ''} onclick="selectUnifiedLeft('${escapeHtml(hz)}')">
+                        ${hasBlank ? `
+                          <div class="hz-font" style="font-size:14.5px;font-weight:700;line-height:1.45">${escapeHtml(blankEx)}</div>
+                          ${meaning !== '—' ? `<div class="muted" style="font-size:11.5px;margin-top:4px">${escapeHtml(meaning)}</div>` : ''}
+                        ` : `
+                          <div style="font-size:15px;font-weight:700;line-height:1.35">${escapeHtml(meaning !== '—' ? meaning : (w.en || w.py))}</div>
+                          ${w.pos30 ? `<span class="h30-tag" style="margin-top:5px">${escapeHtml(w.pos30)}</span>` : ''}
+                        `}
+                      </button>
+                    `;
+                  }
                 }).join('')}
               </div>
 
               <div class="pm-col">
-                ${ctxBoard.rightWords.map(w => {
+                ${unifiedState.rightWords.map(item => {
+                  const w = item.word;
                   const hz = w.hz;
-                  const isMatched = ctxBoard.matchedSet.has(hz);
-                  const isSel = ctxBoard.selWordHz === hz;
-                  const isWrong = ctxBoard.wrongPair && ctxBoard.wrongPair.word === hz;
+                  const isMatched = unifiedState.matchedSet.has(hz);
+                  const isSel = unifiedState.selRightHz === hz;
+                  const isWrong = unifiedState.wrongPair && unifiedState.wrongPair.right === hz;
                   const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
                   return `
-                    <button class="${cls}" style="min-height:110px" ${isMatched ? 'disabled' : ''} onclick="selectCtxWord('${escapeHtml(hz)}')">
+                    <button class="${cls}" ${isMatched ? 'disabled' : ''} onclick="selectUnifiedRight('${escapeHtml(hz)}')">
                       <div class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(hz, S.colorChars)}</div>
                       ${isMatched
-                        ? `<div style="font-size:12px;color:var(--accent);font-weight:700">${escapeHtml(w.py)}</div>`
+                        ? `<div style="font-size:12px;color:var(--accent);font-weight:700">${escapeHtml(w.py)}</div>
+                           <div class="muted" style="font-size:11.5px">${escapeHtml(getMeaning(w))}</div>`
                         : `<div class="muted" style="font-size:11.5px;margin-top:2px">HSK 3.0 · L${w.l30 || w.level}</div>`
                       }
                     </button>
@@ -3591,15 +3664,15 @@
               </div>
             </div>
 
-            ${ctxBoard.lastMatched ? `
+            ${unifiedState.lastMatched ? `
               <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0;padding:10px 12px">
                 <div class="between">
                   <div>
-                    <span class="hz-font" style="font-weight:800;font-size:18px">${escapeHtml(ctxBoard.lastMatched.hz)}</span>
-                    <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(ctxBoard.lastMatched.py)}</span>
-                    <span class="muted" style="margin-left:6px">— ${escapeHtml(getMeaning(ctxBoard.lastMatched))}</span>
+                    <span class="hz-font" style="font-weight:800;font-size:18px">${escapeHtml(unifiedState.lastMatched.word.hz)}</span>
+                    <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(unifiedState.lastMatched.word.py)}</span>
+                    <span class="muted" style="margin-left:6px">— ${escapeHtml(getMeaning(unifiedState.lastMatched.word))}</span>
                   </div>
-                  <button class="btn sm" onclick="speakZh('${escapeHtml(ctxBoard.lastMatched.hz)}')">🔊</button>
+                  <button class="btn sm" onclick="speakZh('${escapeHtml(unifiedState.lastMatched.word.hz)}')">🔊</button>
                 </div>
               </div>
             ` : ''}
@@ -3607,121 +3680,54 @@
             ${allDone ? `
               <div style="text-align:center;margin-top:14px">
                 <div style="font-weight:800;color:var(--ok);margin-bottom:8px">🎉 จับคู่ครบทั้ง 4 คู่แล้ว!</div>
-                <button class="btn primary" onclick="buildContextMatchBoard(); render();">เล่นชุดถัดไป -></button>
+                <button class="btn primary" onclick="buildUnifiedRound(); render();">รอบถัดไป -></button>
               </div>
             ` : ''}
           </div>
         `;
       }
 
-      if (picSubMode === 'pairs') {
-        if (!pmBoard) buildMatchPairsBoard();
-        const allDone = pmBoard.matchedSet.size === pmBoard.leftPics.length;
-
-        return `
-          ${levelSelectorHtml()}
-          <div class="card">
-            <div class="between" style="margin-bottom:8px">
-              <strong style="font-size:16px">🖼️ โหมดจับคู่รูปกับศัพท์ HSK 3.0</strong>
-              <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
-            </div>
-            ${modeTabs}
-            <div class="muted" style="font-size:12.5px">
-              👆 แตะ <b>รูปภาพฝั่งซ้าย</b> แล้วแตะ <b>คำศัพท์จีนฝั่งขวา</b> ที่ความหมายตรงกัน (จับคู่ได้ ${pmBoard.matchedSet.size}/${pmBoard.leftPics.length})
-            </div>
-
-            <div class="pm-board">
-              <div class="pm-col">
-                ${pmBoard.leftPics.map(item => {
-                  const hz = item.word.hz;
-                  const isMatched = pmBoard.matchedSet.has(hz);
-                  const isSel = pmBoard.selPicHz === hz;
-                  const isWrong = pmBoard.wrongPair && pmBoard.wrongPair.pic === hz;
-                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
-                  return `
-                    <div class="${cls}" onclick="${isMatched ? '' : `selectPmPic('${escapeHtml(hz)}')`}">
-                      <button class="pm-zoom-btn" title="ขยายดูรูปใหญ่"
-                        onclick="event.stopPropagation(); openImgZoom('ดูรูปขนาดใหญ่', PIC_URL_CACHE['${escapeHtml(item.wiki || '')}'] || '', '${escapeHtml(item.emoji)}')">🔍</button>
-                      <div class="pm-thumb">${getPicVisualHtml(item, false)}</div>
-                      ${isMatched ? `<div style="font-size:11.5px;font-weight:700;color:var(--ok);margin-top:4px">✓ ${escapeHtml(item.hint)}</div>` : ''}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div class="pm-col">
-                ${pmBoard.rightWords.map(item => {
-                  const hz = item.word.hz;
-                  const isMatched = pmBoard.matchedSet.has(hz);
-                  const isSel = pmBoard.selWordHz === hz;
-                  const isWrong = pmBoard.wrongPair && pmBoard.wrongPair.word === hz;
-                  const cls = `pm-tile ${isMatched ? 'matched' : (isWrong ? 'wrong-flash' : (isSel ? 'selected' : ''))}`;
-                  return `
-                    <button class="${cls}" ${isMatched ? 'disabled' : ''} onclick="selectPmWord('${escapeHtml(hz)}')">
-                      <div class="hz-font" style="font-size:24px;font-weight:800">${renderColoredHanzi(hz, S.colorChars)}</div>
-                      ${isMatched
-                        ? `<div style="font-size:12px;color:var(--accent);font-weight:700">${escapeHtml(item.word.py)}</div>
-                           <div class="muted" style="font-size:11.5px">${escapeHtml(getMeaning(item.word))}</div>`
-                        : `<div class="muted" style="font-size:11.5px;margin-top:2px">HSK 3.0 · L${item.word.l30 || item.word.level}</div>`
-                      }
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            ${pmBoard.lastMatched ? `
-              <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0;padding:10px 12px">
-                <div class="between">
-                  <div>
-                    <span class="hz-font" style="font-weight:800;font-size:18px">${escapeHtml(pmBoard.lastMatched.word.hz)}</span>
-                    <span style="color:var(--accent);font-weight:700;margin-left:6px">${escapeHtml(pmBoard.lastMatched.word.py)}</span>
-                    <span class="muted" style="margin-left:6px">— ${escapeHtml(getMeaning(pmBoard.lastMatched.word))}</span>
-                  </div>
-                  <button class="btn sm" onclick="speakZh('${escapeHtml(pmBoard.lastMatched.word.hz)}')">🔊</button>
-                </div>
-              </div>
-            ` : ''}
-
-            ${allDone ? `
-              <div style="text-align:center;margin-top:14px">
-                <div style="font-weight:800;color:var(--ok);margin-bottom:8px">🎉 จับคู่ครบทั้ง 4 คู่แล้ว!</div>
-                <button class="btn primary" onclick="buildMatchPairsBoard(); render();">เล่นชุดถัดไป -></button>
-              </div>
-            ` : ''}
-          </div>
-        `;
-      }
-
-      // Picture Quiz sub-mode
-      if (!picRound) buildPictureRound();
-      const locked = picRound.selectedIdx !== null;
-      const isRight = picRound.selectedIdx === picRound.answerIdx;
+      // Quick Quiz Round (mixed automatically every 3rd round)
+      const locked = unifiedState.selectedIdx !== null;
+      const isRight = unifiedState.selectedIdx === unifiedState.answerIdx;
+      const tw = unifiedState.target.word;
+      const hasBlank = tw.ex && tw.ex.includes(tw.hz);
 
       return `
         ${levelSelectorHtml()}
         <div class="card">
           <div class="between" style="margin-bottom:8px">
-            <strong style="font-size:16px">🖼️ ทายคำศัพท์จากรูปภาพ (HSK 3.0)</strong>
+            <strong style="font-size:16px">🎯 รอบทายเร็ว HSK 3.0 (โบนัส)</strong>
             <span class="muted">คะแนน <b>${picScore}</b> · 🔥 <b>${picStreak}</b></span>
           </div>
-          ${modeTabs}
 
           <div class="pic-card">
-            <div class="pic-scene">${getPicVisualHtml(picRound.target, true)}</div>
-            <div style="font-weight:800;font-size:17px">ภาพนี้ตรงกับคำศัพท์ใด?</div>
-            <div class="muted" style="font-size:13px;margin-top:2px">คำใบ้: ${escapeHtml(picRound.target.hint)}</div>
+            ${unifiedState.isPhoto ? `
+              <div class="pic-scene" style="cursor:pointer" onclick="openImgZoom('ดูรูปขนาดใหญ่', PIC_URL_CACHE['${escapeHtml(unifiedState.target.wiki || '')}'] || '', '${escapeHtml(unifiedState.target.emoji)}')">
+                ${getPicVisualHtml(unifiedState.target, true)}
+              </div>
+              <div style="font-weight:800;font-size:17px">ภาพนี้ตรงกับคำศัพท์ใด?</div>
+              <div class="muted" style="font-size:13px;margin-top:2px">คำใบ้: ${escapeHtml(unifiedState.target.hint)} (แตะรูปเพื่อขยาย)</div>
+            ` : `
+              <div style="font-size:36px;margin-bottom:6px">💬</div>
+              ${hasBlank
+                ? `<div class="hz-font" style="font-size:21px;font-weight:800;margin:6px 0">${escapeHtml(tw.ex.replaceAll(tw.hz, ' ____ '))}</div>`
+                : ''
+              }
+              <div style="font-weight:700;font-size:16px;color:var(--accent)">${escapeHtml(getMeaning(tw))}</div>
+              <div class="muted" style="font-size:13px;margin-top:4px">เลือกคำศัพท์ภาษาจีนที่ตรงกับความหมาย/บริบทนี้</div>
+            `}
           </div>
 
           <div class="pic-grid">
-            ${picRound.options.map((opt, idx) => {
+            ${unifiedState.options.map((opt, idx) => {
               let cls = 'pic-opt';
               if (locked) {
-                if (idx === picRound.answerIdx) cls += ' correct';
-                else if (idx === picRound.selectedIdx) cls += ' wrong';
+                if (idx === unifiedState.answerIdx) cls += ' correct';
+                else if (idx === unifiedState.selectedIdx) cls += ' wrong';
               }
               return `
-                <button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerPictureMatch(${idx})">
+                <button class="${cls}" ${locked ? 'disabled' : ''} onclick="answerUnifiedQuiz(${idx})">
                   <div class="hz-font" style="font-size:26px;font-weight:800">${renderColoredHanzi(opt.word.hz, S.colorChars)}</div>
                   ${locked ? `
                     <div style="color:var(--accent);font-weight:700;font-size:13.5px;margin-top:2px">${escapeHtml(opt.word.py)}</div>
@@ -3736,95 +3742,17 @@
             <div class="card" style="background:var(--bg-soft);margin-top:12px;margin-bottom:0">
               <div class="between">
                 <strong style="color:${isRight ? 'var(--ok)' : 'var(--accent)'}">
-                  ${isRight ? '🎉 ถูกต้อง!' : `❌ ยังไม่ถูก — คำตอบคือ ${picRound.target.word.hz} (${picRound.target.word.py})`}
+                  ${isRight ? '🎉 ถูกต้อง!' : `❌ ยังไม่ถูก — คำตอบคือ ${tw.hz} (${tw.py})`}
                 </strong>
-                <button class="btn sm" onclick="speakZh('${escapeHtml(picRound.target.word.hz)}')">🔊 ฟัง</button>
+                <button class="btn sm" onclick="speakZh('${escapeHtml(tw.hz)}')">🔊 ฟัง</button>
               </div>
               <div style="text-align:right;margin-top:10px">
-                <button class="btn primary" onclick="buildPictureRound(); render();">ข้อถัดไป -></button>
+                <button class="btn primary" onclick="buildUnifiedRound(); render();">รอบถัดไป -></button>
               </div>
             </div>
           ` : ''}
         </div>
       `;
-    }
-
-    function selectPmPic(hz) {
-      if (!pmBoard || pmBoard.matchedSet.has(hz)) return;
-      pmBoard.selPicHz = (pmBoard.selPicHz === hz) ? null : hz;
-      pmBoard.wrongPair = null;
-      checkPmPair();
-    }
-
-    function selectPmWord(hz) {
-      if (!pmBoard || pmBoard.matchedSet.has(hz)) return;
-      pmBoard.selWordHz = (pmBoard.selWordHz === hz) ? null : hz;
-      pmBoard.wrongPair = null;
-      checkPmPair();
-    }
-
-    function checkPmPair() {
-      if (!pmBoard.selPicHz || !pmBoard.selWordHz) {
-        render();
-        return;
-      }
-      const picHz = pmBoard.selPicHz;
-      const wordHz = pmBoard.selWordHz;
-      const item = pmBoard.leftPics.find(x => x.word.hz === picHz);
-
-      if (picHz === wordHz && item) {
-        pmBoard.matchedSet.add(picHz);
-        pmBoard.lastMatched = item;
-        pmBoard.selPicHz = null;
-        pmBoard.selWordHz = null;
-        picScore += 1;
-        picStreak += 1;
-        const w = item.word;
-        const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
-        S.stat[w.i] = [prev[0] + 1, prev[1]];
-        saveState(true);
-        speakZh(w.hz);
-        showToast(`✅ จับคู่ถูก: ${w.hz} (${w.py})`);
-        render();
-      } else {
-        picStreak = 0;
-        pmBoard.wrongPair = { pic: picHz, word: wordHz };
-        pmBoard.selPicHz = null;
-        pmBoard.selWordHz = null;
-        if (item) {
-          const w = item.word;
-          const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
-          S.stat[w.i] = [prev[0], prev[1] + 1];
-          saveState(false);
-        }
-        showToast('❌ ยังไม่ตรงคู่ ลองใหม่อีกครั้ง');
-        render();
-        setTimeout(() => {
-          if (pmBoard) {
-            pmBoard.wrongPair = null;
-            if (currentTab === 'more' && currentMoreTool === 'picmatch') render();
-          }
-        }, 420);
-      }
-    }
-
-    function answerPictureMatch(idx) {
-      if (!picRound || picRound.selectedIdx !== null) return;
-      picRound.selectedIdx = idx;
-      const w = picRound.target.word;
-      const ok = idx === picRound.answerIdx;
-      const prev = Array.isArray(S.stat[w.i]) ? S.stat[w.i] : [0, 0];
-      if (ok) {
-        picScore += 1;
-        picStreak += 1;
-        S.stat[w.i] = [prev[0] + 1, prev[1]];
-        speakZh(w.hz);
-      } else {
-        picStreak = 0;
-        S.stat[w.i] = [prev[0], prev[1] + 1];
-      }
-      saveState(true);
-      render();
     }
 
     /* --- 11.9 Settings & Backup --- */
