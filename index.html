@@ -1029,10 +1029,13 @@
     }
 
     function getUniqueScoreSummary(levelFilter = 0) {
-      // Score against HSK 3.0 target pool (with fallback to UNIQUE_WORDS if H30NEW not present)
+      // Score against HSK 3.0 target pool (supports 0/null = all, single number, or array of levels)
       const base30 = H30_OFFICIAL_WORDS.length > 0 ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
-      const targetPool = levelFilter
-        ? base30.filter(w => (w.l30 || w.level) === levelFilter)
+      const lvArr = Array.isArray(levelFilter)
+        ? levelFilter.filter(x => x >= 1 && x <= 6)
+        : (levelFilter >= 1 && levelFilter <= 6 ? [levelFilter] : []);
+      const targetPool = lvArr.length
+        ? base30.filter(w => lvArr.includes(w.l30 || w.level))
         : base30;
 
       const total30 = targetPool.length;
@@ -1041,8 +1044,8 @@
       const pct30 = total30 ? ((mastered30 / total30) * 100).toFixed(1) : '0.0';
 
       // Also track all deduplicated words (2.0 + 3.0 merged) for comparison
-      const allPool = levelFilter
-        ? UNIQUE_WORDS.filter(w => (w.l30 || w.level) === levelFilter)
+      const allPool = lvArr.length
+        ? UNIQUE_WORDS.filter(w => lvArr.includes(w.l30 || w.level))
         : UNIQUE_WORDS;
       const allMastered = allPool.filter(w => isWordMasteredNew(w)).length;
 
@@ -1113,6 +1116,7 @@
     function defaultState() {
       return {
         lv: 0,
+        lvs: [],
         goal: 30,
         colorChars: true,
         theme: 'dark',
@@ -1142,6 +1146,9 @@
     }
 
     let S = loadLocalState();
+    if (!Array.isArray(S.lvs)) {
+      S.lvs = (S.lv >= 1 && S.lv <= 6) ? [Number(S.lv)] : [];
+    }
     if (!S.todayLog || S.todayLog.date !== TODAY_STR) {
       // Count words marked known today from v9 format as initial today count
       const knownToday = Object.values(S.known || {}).filter(v => v === TODAY_STR).length;
@@ -1478,14 +1485,44 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    function getSelectedLevels() {
+      if (Array.isArray(S.lvs)) {
+        return [...new Set(S.lvs.map(Number).filter(x => x >= 1 && x <= 6))].sort((a, b) => a - b);
+      }
+      return (S.lv >= 1 && S.lv <= 6) ? [Number(S.lv)] : [];
+    }
+
+    function matchesSelectedLevels(w) {
+      const lvs = getSelectedLevels();
+      if (!lvs.length) return true;
+      return lvs.includes(w.l30 || w.level);
+    }
+
+    function formatSelectedLevelsLabel() {
+      const lvs = getSelectedLevels();
+      if (!lvs.length) return 'ทั้งหมด';
+      return 'L' + lvs.join(', L');
+    }
+
     function setLevel(lv) {
-      S.lv = lv;
+      if (lv === 0) {
+        S.lvs = [];
+      } else {
+        const cur = getSelectedLevels();
+        const idx = cur.indexOf(lv);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(lv);
+        S.lvs = cur.sort((a, b) => a - b);
+      }
+      S.lv = S.lvs.length === 1 ? S.lvs[0] : 0;
       saveState(false);
       fcQueue = [];
       fcIndex = 0;
       fcFlipped = false;
       unifiedState = null;
       unifiedRoundNum = 0;
+      mockQuiz = null;
+      wnNodes = [];
       render();
     }
 
@@ -1499,8 +1536,9 @@
             return a.hz.localeCompare(b.hz, 'zh-Hans-CN');
           })
         : h30Base;
-      if (!S.lv) return sourceList;
-      const filtered = sourceList.filter(w => (w.l30 || w.level) === S.lv);
+      const lvs = getSelectedLevels();
+      if (!lvs.length) return sourceList;
+      const filtered = sourceList.filter(w => lvs.includes(w.l30 || w.level));
       return filtered.length ? filtered : sourceList;
     }
 
@@ -1524,19 +1562,31 @@
 
     function levelSelectorHtml() {
       const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
+      const selected = getSelectedLevels();
       const levels = [0, 1, 2, 3, 4, 5, 6];
       return `
-        <div class="chip-scroll" style="margin-bottom:12px">
-          ${levels.map(lv => {
-            const cnt = lv === 0
-              ? h30Pool.length
-              : h30Pool.filter(w => (w.l30 || w.level) === lv).length;
-            return `
-              <button class="lv-chip ${S.lv === lv ? 'active' : ''}" onclick="setLevel(${lv})">
-                ${lv === 0 ? `HSK 3.0 ทั้งหมด (${cnt})` : `3.0 L${lv} (${cnt})`}
-              </button>
-            `;
-          }).join('')}
+        <div style="margin-bottom:12px">
+          <div class="chip-scroll">
+            ${levels.map(lv => {
+              const cnt = lv === 0
+                ? h30Pool.length
+                : h30Pool.filter(w => (w.l30 || w.level) === lv).length;
+              const isAct = lv === 0 ? selected.length === 0 : selected.includes(lv);
+              return `
+                <button class="lv-chip ${isAct ? 'active' : ''}" onclick="setLevel(${lv})">
+                  ${lv === 0
+                    ? `HSK 3.0 ทั้งหมด (${cnt})`
+                    : `${isAct ? '✓ ' : ''}3.0 L${lv} (${cnt})`}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${selected.length > 0 ? `
+            <div class="between" style="margin-top:4px;font-size:12px">
+              <span class="muted">เลือกอยู่: <b>HSK 3.0 ${formatSelectedLevelsLabel()}</b> (แตะระดับอื่นเพิ่มได้ หรือแตะซ้ำเพื่อเอาออก)</span>
+              <button class="btn sm" style="padding:2px 8px;font-size:11.5px" onclick="setLevel(0)">ล้างตัวกรอง</button>
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -1575,7 +1625,7 @@
             <div>
               <div class="hero-num">${duePool.length}</div>
               <div style="font-size:14.5px;opacity:0.95;margin-top:4px">
-                การ์ดรอทวน${S.lv ? ` (HSK ${S.lv})` : 'ทั้งหมด'}
+                การ์ดรอทวน${getSelectedLevels().length ? ` (HSK 3.0 ${formatSelectedLevelsLabel()})` : 'ทั้งหมด'}
               </div>
             </div>
             <div class="row" style="justify-content:flex-end">
@@ -1587,7 +1637,7 @@
 
         <!-- New Unique Score System + Today Flashcard Count -->
         ${(() => {
-          const uSum = getUniqueScoreSummary(S.lv);
+          const uSum = getUniqueScoreSummary(getSelectedLevels());
           return `
             <div class="card" style="border-color:rgba(34,197,94,0.28);margin-bottom:10px">
               <div class="between">
@@ -1685,8 +1735,9 @@
 
     function getH30FlashcardPool() {
       const base = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
-      if (!S.lv) return base;
-      const filtered = base.filter(w => (w.l30 || w.level) === S.lv);
+      const lvs = getSelectedLevels();
+      if (!lvs.length) return base;
+      const filtered = base.filter(w => lvs.includes(w.l30 || w.level));
       return filtered.length ? filtered : base;
     }
 
@@ -2960,7 +3011,7 @@
 
     function finishMockTest() {
       const score = mockQuiz.questions.filter(x => x.selectedIdx === x.answerIdx).length;
-      S.tests.push({ d: TODAY_STR, lv: S.lv || 6, sc: score, n: mockQuiz.questions.length });
+      S.tests.push({ d: TODAY_STR, lv: getSelectedLevels().length ? formatSelectedLevelsLabel() : 'รวม', sc: score, n: mockQuiz.questions.length });
       saveState(true);
       showToast(`บันทึกคะแนน ${score}/${mockQuiz.questions.length} แล้ว`);
       startMockTest();
@@ -3383,8 +3434,9 @@
         return w ? { ...item, word: w } : null;
       }).filter(Boolean);
 
-      if (S.lv) {
-        const lvItems = allCurated.filter(x => (x.word.l30 || x.word.level) === S.lv);
+      const lvs = getSelectedLevels();
+      if (lvs.length) {
+        const lvItems = allCurated.filter(x => lvs.includes(x.word.l30 || x.word.level));
         if (lvItems.length >= 4) return lvItems;
       }
       return allCurated;
@@ -3412,7 +3464,8 @@
     function buildUnifiedRound() {
       unifiedRoundNum += 1;
       const h30Pool = (H30_OFFICIAL_WORDS && H30_OFFICIAL_WORDS.length > 0) ? H30_OFFICIAL_WORDS : UNIQUE_WORDS;
-      const levelPool = S.lv ? h30Pool.filter(w => (w.l30 || w.level) === S.lv) : h30Pool;
+      const lvs = getSelectedLevels();
+      const levelPool = lvs.length ? h30Pool.filter(w => lvs.includes(w.l30 || w.level)) : h30Pool;
       const activePool = levelPool.length >= 4 ? levelPool : h30Pool;
 
       const picItems = getAvailablePicItems();
